@@ -1,5 +1,6 @@
-const CACHE_NAME = 'piano-movil-dist-v1';
+const CACHE_NAME = 'piano-movil-dist-v2';
 const ASSETS = [
+  './',
   './index.html',
   './manifest.json',
   './icon.svg',
@@ -34,6 +35,13 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() =>
+        caches.match(event.request).then((cached) => {
+          if (cached) return cached;
+          if (event.request.mode === 'navigate') {
+            return caches.match('./index.html');
+          }
+        })
+      )
   );
 });

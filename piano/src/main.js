@@ -15,6 +15,11 @@ import { OnlineSongService } from './songs/OnlineSongService.js';
 import { LessonManager } from './lessons/LessonManager.js';
 import { LessonValidator } from './lessons/LessonValidator.js';
 
+// Registro inmediato del Service Worker para instalación PWA y modo offline
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Instanciar módulos
   const audioEngine = new AudioEngine();
@@ -1247,11 +1252,4 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnDismissRotate.addEventListener('click', () => {
     rotateDeviceOverlay.style.display = 'none';
   });
-
-  // Registro de Service Worker para instalación PWA y modo offline
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
 });

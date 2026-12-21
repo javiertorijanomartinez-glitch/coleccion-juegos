@@ -2502,6 +2502,67 @@ html, body {
   color: #052e16;
 }
 
+/* Piano Runner */
+.runner-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.runner-container.hidden {
+  display: none;
+}
+
+.runner-hud {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  right: 10px;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.runner-hud-left,
+.runner-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.runner-select {
+  background: rgba(15, 23, 42, 0.9);
+  color: var(--text-main);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.runner-level-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent-gold);
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.runner-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
 
 
 

@@ -136,6 +136,7 @@
       <div id="staffContainer" class="staff-container"></div>
       <div id="waterfallContainer" class="waterfall-container hidden"></div>
       <div id="invadersContainer" class="invaders-container hidden"></div>
+      <div id="runnerContainer" class="runner-container hidden"></div>
       <div id="simonContainer" class="simon-container hidden"></div>
       <div id="countdownOverlay" class="countdown-overlay hidden">
         <span id="countdownNumber" class="countdown-number">1</span>
@@ -355,10 +356,29 @@
           </div>
 
           <div class="game-hub-card">
+            <div class="game-hub-icon">🏃</div>
+            <div class="game-hub-body">
+              <div class="game-hub-title">Piano Runner (Progresivo)</div>
+              <div class="game-hub-desc">5 progresiones que aceleran y añaden mano izquierda, corcheas y acordes en cada vuelta.</div>
+              <select id="hubRunnerTrackSelect" class="runner-select" style="width:100%; margin-bottom:6px;">
+                <option value="mountain_king">🏔️ Gruta del Rey de la Montaña</option>
+                <option value="canon_runner">🎼 Canon en Re Mayor</option>
+                <option value="tetris_runner">🧱 Tetris (Korobeiniki)</option>
+                <option value="epic_progression">⚡ Progresión Épica (Am-F-C-G)</option>
+                <option value="carol_runner">🎄 Carol of the Bells</option>
+              </select>
+              <div class="game-hub-btns">
+                <button id="btnStartRunnerRelax" class="btn-pill" style="background:#22c55e; color:#052e16; font-weight:700;">🛡️ Relax</button>
+                <button id="btnStartRunnerArcade" class="btn-pill" style="border-color:var(--accent-rose); color:#fda4af; font-weight:700;">❤️ Arcade</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-hub-card">
             <div class="game-hub-icon">🧠</div>
             <div class="game-hub-body">
               <div class="game-hub-title">Simón Musical</div>
-              <div class="game-hub-desc">Escucha una melodía creciente y repítela de memoria para entrenar tu oído.</div>
+              <div class="game-hub-desc">Escucha y repite de memoria: modo aleatorio, escalas clásicas o las 5 canciones progresivas.</div>
               <div class="game-hub-btns">
                 <button id="btnStartSimonEasy" class="btn-pill" style="background:var(--accent-gold); color:#0f172a; font-weight:700;">💡 Con Luces</button>
                 <button id="btnStartSimonPro" class="btn-pill" style="border-color:#a855f7; color:#e9d5ff; font-weight:700;">🎧 Solo Oído</button>

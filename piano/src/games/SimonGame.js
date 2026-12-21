@@ -2,11 +2,12 @@
  * SimonGame.js
  * Juego "Simón Musical": la app toca una secuencia creciente de notas
  * y el usuario debe repetirla (en modo Fácil con luces, o modo Pro solo de oído).
+ * Soporta modo Aleatorio, Escalas clásicas (Do, Sol, La menor) y las 5 canciones progresivas.
  */
 
+import { SIMON_PRESETS } from './RunnerTracks.js';
+
 const SIMON_STORAGE_KEY = 'piano_movil_simon_best';
-const EASY_NOTES = ['C4', 'D4', 'E4', 'F4', 'G4'];
-const PRO_NOTES = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
 const SOLFEGE_MAP = { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
 
 export class SimonGame {
@@ -18,6 +19,7 @@ export class SimonGame {
 
     this.isRunning = false;
     this.difficulty = 'easy'; // 'easy' (luces) | 'pro' (solo oído)
+    this.preset = SIMON_PRESETS[0];
     this.sequence = [];
     this.playerIndex = 0;
     this.isPlayingSequence = false;
@@ -43,10 +45,15 @@ export class SimonGame {
   }
 
   _initDOM() {
+    const presetOptions = SIMON_PRESETS.map(p => `<option value="${p.id}">${p.label}</option>`).join('');
     this.container.innerHTML = `
       <div class="simon-panel">
         <div class="simon-header">
-          <div class="simon-title">🧠 Simón Musical <span id="simonDiffBadge" class="simon-badge">Con luces</span></div>
+          <div class="simon-title">
+            <span>🧠 Simón</span>
+            <select id="simonPresetSelect" class="runner-select" title="Elegir escala o canción">${presetOptions}</select>
+            <button id="btnSimonDiffToggle" class="simon-badge" style="cursor:pointer;">💡 Luces</button>
+          </div>
           <div class="simon-stats">
             <span>Ronda: <strong id="simonRound">1</strong></span>
             <span>•</span>
@@ -63,19 +70,27 @@ export class SimonGame {
       </div>
     `;
 
-    this.elDiffBadge = this.container.querySelector('#simonDiffBadge');
+    this.elPresetSelect = this.container.querySelector('#simonPresetSelect');
+    this.elDiffBadge = this.container.querySelector('#btnSimonDiffToggle');
     this.elRound = this.container.querySelector('#simonRound');
     this.elBest = this.container.querySelector('#simonBest');
     this.elStatus = this.container.querySelector('#simonStatus');
     this.elDots = this.container.querySelector('#simonDots');
 
+    this.elPresetSelect.addEventListener('change', () => {
+      this.start(this.difficulty, this.elPresetSelect.value);
+    });
+    this.elDiffBadge.addEventListener('click', () => {
+      this.difficulty = this.difficulty === 'easy' ? 'pro' : 'easy';
+      this.start(this.difficulty, this.preset.id);
+    });
     this.container.querySelector('#btnSimonReplaySeq').addEventListener('click', () => {
       if (this.isRunning && !this.isPlayingSequence) {
         this._playSequence();
       }
     });
     this.container.querySelector('#btnSimonRestart').addEventListener('click', () => {
-      this.start(this.difficulty);
+      this.start(this.difficulty, this.preset.id);
     });
     this.container.querySelector('#btnSimonExit').addEventListener('click', () => {
       this.stop();
@@ -83,15 +98,24 @@ export class SimonGame {
     });
   }
 
-  start(difficulty = 'easy') {
+  start(difficulty = 'easy', presetId = null) {
     this.stop();
     this.isRunning = true;
     this.difficulty = difficulty;
+    const defaultId = difficulty === 'pro' ? 'random_pro' : 'random_easy';
+    const found = SIMON_PRESETS.find(p => p.id === (presetId || defaultId)) || SIMON_PRESETS[0];
+    this.preset = found;
+    this.elPresetSelect.value = found.id;
+
     this.sequence = [];
     this.playerIndex = 0;
 
-    if (this.keyboard && !this.keyboard.is88KeysMode) {
-      this.keyboard.setOctaveRange(4, 5);
+    // Ajustar rango de octavas según las notas del preset seleccionado
+    if (this.keyboard && !this.keyboard.is88KeysMode && this.keyboard.setOctaveRange) {
+      const octs = found.notes.map(n => parseInt(n.slice(-1), 10)).filter(n => !isNaN(n));
+      if (octs.length > 0) {
+        this.keyboard.setOctaveRange(Math.min(...octs), Math.max(...octs));
+      }
     }
 
     this.elDiffBadge.textContent = difficulty === 'pro' ? '🎧 Solo Oído' : '💡 Con Luces';
@@ -108,12 +132,27 @@ export class SimonGame {
 
   _nextRound() {
     if (!this.isRunning) return;
-    const pool = this.difficulty === 'pro' ? PRO_NOTES : EASY_NOTES;
-    const nextNote = pool[Math.floor(Math.random() * pool.length)];
-    this.sequence.push(nextNote);
-    this.playerIndex = 0;
 
-    this.elRound.textContent = this.sequence.length;
+    if (this.preset.type === 'fixed') {
+      const nextIdx = this.sequence.length;
+      if (nextIdx >= this.preset.notes.length) {
+        this._saveBest(this.sequence.length);
+        this.elBest.textContent = this.bestRound;
+        this.elStatus.textContent = `🎉 ¡Completaste "${this.preset.label}" de memoria (${this.sequence.length} notas)!`;
+        this.elStatus.style.color = '#22c55e';
+        this.isPlayingSequence = false;
+        return;
+      }
+      this.sequence.push(this.preset.notes[nextIdx]);
+    } else {
+      const pool = this.preset.notes;
+      const nextNote = pool[Math.floor(Math.random() * pool.length)];
+      this.sequence.push(nextNote);
+    }
+
+    this.playerIndex = 0;
+    const totalSuffix = this.preset.type === 'fixed' ? `/${this.preset.notes.length}` : '';
+    this.elRound.textContent = `${this.sequence.length}${totalSuffix}`;
     this.elBest.textContent = this.bestRound;
     this._renderDots();
 
@@ -129,7 +168,7 @@ export class SimonGame {
     this.elStatus.style.color = 'var(--accent-cyan)';
     if (this.keyboard) this.keyboard.clearTargetKeys();
 
-    const stepMs = 620;
+    const stepMs = 560;
     this.sequence.forEach((note, idx) => {
       const t1 = setTimeout(() => {
         if (!this.isRunning) return;
@@ -143,7 +182,7 @@ export class SimonGame {
       const t2 = setTimeout(() => {
         this.audio.stopNote(note);
         if (this.keyboard) this.keyboard.releaseVisualKey(note);
-      }, idx * stepMs + 420);
+      }, idx * stepMs + 380);
 
       this.timeouts.push(t1, t2);
     });
@@ -154,7 +193,7 @@ export class SimonGame {
       this.elStatus.textContent = `🎹 ¡Tu turno! Repite ${this.sequence.length} nota${this.sequence.length > 1 ? 's' : ''}`;
       this.elStatus.style.color = 'var(--accent-gold)';
       this._renderDots();
-    }, this.sequence.length * stepMs + 150);
+    }, this.sequence.length * stepMs + 140);
     this.timeouts.push(tDone);
   }
 
@@ -170,15 +209,15 @@ export class SimonGame {
       if (this.playerIndex >= this.sequence.length) {
         this._saveBest(this.sequence.length);
         this.elBest.textContent = this.bestRound;
-        this.elStatus.textContent = '✅ ¡Perfecto! Subiendo de nivel...';
+        this.elStatus.textContent = '✅ ¡Perfecto! Siguiente nota...';
         this.elStatus.style.color = '#22c55e';
         this.isPlayingSequence = true;
-        const t = setTimeout(() => this._nextRound(), 900);
+        const t = setTimeout(() => this._nextRound(), 800);
         this.timeouts.push(t);
       }
     } else {
       const expectedLbl = this._formatNote(expected);
-      this.elStatus.textContent = `💥 ¡Ups! Era ${expectedLbl}. Llegaste a la ronda ${this.sequence.length}. Pulsa 🔄 Nueva o 🔊 Repetir.`;
+      this.elStatus.textContent = `💥 ¡Ups! Era ${expectedLbl}. Llegaste a ${this.sequence.length}. Pulsa 🔊 Repetir o 🔄 Nueva.`;
       this.elStatus.style.color = 'var(--accent-rose)';
       this.playerIndex = 0;
       this._renderDots();

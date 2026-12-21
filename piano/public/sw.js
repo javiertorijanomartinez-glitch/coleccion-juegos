@@ -1,4 +1,4 @@
-const CACHE_NAME = 'piano-movil-dist-v11';
+const CACHE_NAME = 'piano-movil-dist-v12';
 const ASSETS = [
   './',
   './index.html',

@@ -168,10 +168,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   const rotateDeviceOverlay = document.getElementById('rotateDeviceOverlay');
 
   const celebrationModal = document.getElementById('celebrationModal');
+  const celebrationStars = document.getElementById('celebrationStars');
   const completedSongTitle = document.getElementById('completedSongTitle');
   const finalScore = document.getElementById('finalScore');
+  const finalAccuracy = document.getElementById('finalAccuracy');
   const btnReplaySong = document.getElementById('btnReplaySong');
   const btnNextSong = document.getElementById('btnNextSong');
+  const countdownOverlay = document.getElementById('countdownOverlay');
+  const countdownNumber = document.getElementById('countdownNumber');
+  const speedSelectorGroup = document.getElementById('speedSelectorGroup');
+  const songCategoryFilters = document.getElementById('songCategoryFilters');
 
   // 5. Conectar Metrónomo con la UI (Flash de beats)
   const updateBeatDots = (beatsCount) => {
@@ -200,11 +206,26 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // 6. Listener del Game Engine para cambios de estado (UI Reactiva)
-  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, isPlayingDemo, isMetronomePlaying, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
+  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, accuracy, earnedStars, speedMultiplier, countdownValue, isPlayingDemo, isMetronomePlaying, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
     if (typeof isMetronomePlaying === 'boolean') {
       btnToggleMetronomePlay.textContent = isMetronomePlaying ? '⏸ Detener' : '▶ Iniciar';
       btnToggleMetronomePlay.style.background = isMetronomePlaying ? 'var(--accent-rose)' : 'var(--accent-gold)';
       btnMetronome.classList.toggle('active', isMetronomePlaying);
+    }
+
+    if (countdownOverlay && countdownNumber) {
+      if (countdownValue !== null && countdownValue !== undefined && mode === 'learn') {
+        countdownNumber.textContent = countdownValue;
+        countdownOverlay.classList.remove('hidden');
+      } else {
+        countdownOverlay.classList.add('hidden');
+      }
+    }
+
+    if (speedSelectorGroup && typeof speedMultiplier === 'number') {
+      speedSelectorGroup.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.speed) === speedMultiplier);
+      });
     }
 
     if (currentSong && mode !== 'lesson') {
@@ -280,6 +301,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (isFinished && mode === 'learn') {
       completedSongTitle.textContent = currentSong ? currentSong.title : '';
       finalScore.textContent = score;
+      if (finalAccuracy) finalAccuracy.textContent = `${typeof accuracy === 'number' ? accuracy : 100}%`;
+      if (celebrationStars) {
+        const s = earnedStars || 3;
+        celebrationStars.textContent = '⭐'.repeat(s) + '☆'.repeat(Math.max(0, 3 - s));
+      }
       celebrationModal.classList.add('active');
     } else {
       celebrationModal.classList.remove('active');
@@ -301,7 +327,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const applySongToUI = (song) => {
     if (!song) return;
-    updateBpmUI(song.bpm || 100);
+    updateBpmUI(metronome.bpm || song.bpm || 100);
     updateOctaveUI();
 
     // Actualizar compás dinámico en metrónomo y pentagrama
@@ -823,31 +849,84 @@ document.addEventListener('DOMContentLoaded', async () => {
     staffVisualizer.setNotation(mode.type === 'none' ? 'solfege' : mode.type);
   });
 
+  // Selector rápido de velocidad (50% / 75% / 100%)
+  if (speedSelectorGroup) {
+    speedSelectorGroup.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        unlockAudio();
+        const mult = parseFloat(btn.dataset.speed) || 1;
+        const newBpm = gameEngine.setSpeedMultiplier(mult);
+        updateBpmUI(newBpm);
+      });
+    });
+  }
+
   // 12. Modal de Canciones y Gestión
+  let activeCategoryFilter = 'all';
+
+  if (songCategoryFilters) {
+    songCategoryFilters.querySelectorAll('.cat-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeCategoryFilter = btn.dataset.cat || 'all';
+        songCategoryFilters.querySelectorAll('.cat-filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderSongList();
+      });
+    });
+  }
+
+  const matchesCategory = (song, filter) => {
+    if (filter === 'all') return true;
+    if (filter === 'favorites') return songManager.getSongProgress(song.id).favorite;
+    const cat = (song.category || '').toLowerCase();
+    if (filter === 'Clásica') return cat.includes('clásica');
+    if (filter === 'Infantil') return cat.includes('infantil') || cat.includes('tradicional') || cat.includes('popular');
+    return cat.includes(filter.toLowerCase());
+  };
+
   const renderSongList = () => {
-    const all = songManager.getAllSongs();
+    const all = songManager.getAllSongs().filter(s => matchesCategory(s, activeCategoryFilter));
+    if (all.length === 0) {
+      songListContainer.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-muted); font-size:0.85rem;">No hay canciones en esta categoría todavía.</div>`;
+      return;
+    }
+
     songListContainer.innerHTML = all.map(song => {
       const isCurrent = song.id === songManager.currentSongId;
       const isCustom = song.id.startsWith('custom');
+      const prog = songManager.getSongProgress(song.id);
+      const starsHtml = prog.stars > 0
+        ? `<span class="song-stars" title="Mejor precisión: ${prog.bestAccuracy}%">${'⭐'.repeat(prog.stars)}${'☆'.repeat(3 - prog.stars)}</span>`
+        : '';
       return `
         <div class="song-item${isCurrent ? ' active' : ''}" data-song-id="${song.id}">
           <div class="song-item-info">
-            <div class="song-item-title">${song.title} ${isCurrent ? '✓' : ''}</div>
+            <div class="song-item-title">${song.title} ${isCurrent ? '✓' : ''}${starsHtml}</div>
             <div class="song-item-meta">
-              <span style="color:var(--accent-cyan); font-weight:600;">${song.category || 'Personalizada'}</span> • ${song.notes.length} notas • ${song.bpm} BPM • ${song.difficulty}
+              <span style="color:var(--accent-cyan); font-weight:600;">${song.category || 'Personalizada'}</span> • ${song.notes.length} notas • ${song.bpm} BPM • ${song.difficulty}${prog.bestScore > 0 ? ` • Récord: ${prog.bestScore}` : ''}
             </div>
           </div>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="btn-fav-song${prog.favorite ? ' is-fav' : ''}" data-fav-id="${song.id}" title="${prog.favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}">${prog.favorite ? '⭐' : '☆'}</button>
             ${isCustom ? `<button class="btn-icon btn-delete-song" data-del-id="${song.id}" style="width:28px; height:28px;" title="Eliminar">🗑️</button>` : ''}
           </div>
         </div>
       `;
     }).join('');
 
+    // Alternar favorito
+    songListContainer.querySelectorAll('.btn-fav-song').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        songManager.toggleFavorite(btn.dataset.favId);
+        renderSongList();
+      });
+    });
+
     // Selección de canción
     songListContainer.querySelectorAll('.song-item').forEach(item => {
       item.addEventListener('click', (e) => {
-        if (e.target.closest('.btn-delete-song')) return;
+        if (e.target.closest('.btn-delete-song') || e.target.closest('.btn-fav-song')) return;
         const songId = item.dataset.songId;
         gameEngine.setSong(songId);
         applySongToUI(songManager.getCurrentSong());

@@ -9,11 +9,13 @@ import { MidiParser } from './MidiParser.js';
 import { assignFingeringToSteps } from '../core/FingerColors.js';
 
 const STORAGE_KEY = 'piano_movil_custom_songs';
+const PROGRESS_STORAGE_KEY = 'piano_movil_song_progress';
 
 export class SongManager {
   constructor() {
     this.library = [...SONG_LIBRARY];
     this.customSongs = this._loadCustomSongs();
+    this.songProgress = this._loadSongProgress();
     this.currentSongId = this.library[0].id;
 
     // Estado del grabador
@@ -63,6 +65,12 @@ export class SongManager {
         };
       });
       assignFingeringToSteps(song.notes);
+      // Precalcular posición acumulada en beats para dibujar barras de compás exactas
+      let beatAcc = 0;
+      song.notes.forEach(step => {
+        step.beatStart = beatAcc;
+        beatAcc += (step.duration || 1);
+      });
     }
     song._normalized = true;
     return song;
@@ -105,6 +113,54 @@ export class SongManager {
     } catch (e) {
       console.warn('Error guardando canciones locales:', e);
     }
+  }
+
+  _loadSongProgress() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      const data = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      return data ? JSON.parse(data) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  _saveSongProgress() {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(this.songProgress));
+    } catch (e) {
+      console.warn('Error guardando progreso de canciones:', e);
+    }
+  }
+
+  getSongProgress(songId) {
+    return this.songProgress[songId] || { stars: 0, bestScore: 0, bestAccuracy: 0, completedCount: 0, favorite: false };
+  }
+
+  recordSongCompletion(songId, score, accuracy) {
+    if (!songId) return { stars: 1, bestScore: score, bestAccuracy: accuracy };
+    const prev = this.getSongProgress(songId);
+    const stars = accuracy >= 92 ? 3 : (accuracy >= 75 ? 2 : 1);
+    const updated = {
+      stars: Math.max(prev.stars || 0, stars),
+      bestScore: Math.max(prev.bestScore || 0, score || 0),
+      bestAccuracy: Math.max(prev.bestAccuracy || 0, accuracy || 0),
+      completedCount: (prev.completedCount || 0) + 1,
+      favorite: Boolean(prev.favorite)
+    };
+    this.songProgress[songId] = updated;
+    this._saveSongProgress();
+    return { ...updated, earnedStars: stars };
+  }
+
+  toggleFavorite(songId) {
+    if (!songId) return false;
+    const prev = this.getSongProgress(songId);
+    const nextFav = !prev.favorite;
+    this.songProgress[songId] = { ...prev, favorite: nextFav };
+    this._saveSongProgress();
+    return nextFav;
   }
 
   /**

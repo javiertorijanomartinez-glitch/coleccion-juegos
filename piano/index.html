@@ -115,6 +115,13 @@
           ⏱️ <span id="metronomeBpmLabel">100 BPM</span>
         </button>
 
+        <!-- Velocidad rápida (50% / 75% / 100%) -->
+        <div id="speedSelectorGroup" class="speed-group" title="Velocidad de práctica">
+          <button class="speed-btn" data-speed="0.5">50%</button>
+          <button class="speed-btn" data-speed="0.75">75%</button>
+          <button class="speed-btn active" data-speed="1">100%</button>
+        </div>
+
         <!-- Pedal Sustain -->
         <button id="btnSustain" class="btn-pill btn-sustain" title="Pedal de resonancia (Sustain)">
           Pedal
@@ -158,6 +165,9 @@
     <!-- Área del Pentagrama SVG -->
     <main class="staff-area">
       <div id="staffContainer" class="staff-container"></div>
+      <div id="countdownOverlay" class="countdown-overlay hidden">
+        <span id="countdownNumber" class="countdown-number">1</span>
+      </div>
       <!-- Barra de progreso para canciones guiadas o de demostración -->
       <div class="song-progress-container">
         <div id="songProgressBar" class="song-progress-bar"></div>
@@ -237,6 +247,15 @@
 
         <!-- Pestaña 1: Canciones de la biblioteca -->
         <div id="tabLibrary" class="tab-content">
+          <div id="songCategoryFilters" class="song-category-filters">
+            <button class="cat-filter-btn active" data-cat="all">Todas</button>
+            <button class="cat-filter-btn" data-cat="favorites">⭐ Favoritas</button>
+            <button class="cat-filter-btn" data-cat="Navidad">🎄 Navidad</button>
+            <button class="cat-filter-btn" data-cat="Clásica">🎼 Clásica</button>
+            <button class="cat-filter-btn" data-cat="Cine">🎬 Cine</button>
+            <button class="cat-filter-btn" data-cat="Videojuegos">🎮 Juegos</button>
+            <button class="cat-filter-btn" data-cat="Infantil">🧒 Infantil / Trad.</button>
+          </div>
           <div id="songListContainer" class="song-list"></div>
         </div>
 
@@ -327,12 +346,18 @@
     <div id="celebrationModal" class="modal-overlay">
       <div class="modal-card celebration-modal">
         <h2 style="color: var(--accent-gold); font-size: 1.6rem;">🎉 ¡Excelente trabajo!</h2>
-        <div class="stars-row">⭐⭐⭐</div>
+        <div id="celebrationStars" class="stars-row">⭐⭐⭐</div>
         <p style="color: var(--text-muted); margin-bottom: 16px;">Has completado <strong id="completedSongTitle" style="color: var(--text-main);"></strong></p>
         
-        <div style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px;">
-          <div style="font-size: 0.85rem; color: var(--text-muted);">Puntuación final</div>
-          <div id="finalScore" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-cyan);">0</div>
+        <div style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px; display: flex; justify-content: space-around; gap: 12px;">
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Puntuación</div>
+            <div id="finalScore" style="font-size: 1.9rem; font-weight: 800; color: var(--accent-cyan);">0</div>
+          </div>
+          <div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Precisión</div>
+            <div id="finalAccuracy" style="font-size: 1.9rem; font-weight: 800; color: #22c55e;">100%</div>
+          </div>
         </div>
 
         <div style="display: flex; gap: 10px; justify-content: center;">

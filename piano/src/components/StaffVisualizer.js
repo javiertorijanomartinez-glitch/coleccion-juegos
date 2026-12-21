@@ -372,6 +372,65 @@ export class StaffVisualizer {
     this.activeLayer.innerHTML = svgHtml;
   }
 
+  /**
+   * Dibuja una nota con su figura rítmica real (redonda, blanca hueca, negra, corchea, semicorchea y puntillo).
+   */
+  _renderRhythmicNote({ x, y, duration = 1, noteColor, finger = null, fingerInfo = null, isLeft = false, isTarget = false, opacity = 1, glowFilter = '' }) {
+    const dur = Number(duration) || 1;
+    const isWhole = dur >= 3.5;
+    const isHalf = dur >= 1.75 && dur < 3.5;
+    const isEighth = dur >= 0.375 && dur < 0.75;
+    const isSixteenth = dur < 0.375;
+    const isDotted = Math.abs(dur - 3) < 0.1 || Math.abs(dur - 1.5) < 0.1 || Math.abs(dur - 0.75) < 0.1;
+
+    const rx = isTarget ? 9.5 : 7.8;
+    const ry = isTarget ? 6.8 : 5.8;
+    const stemLen = isTarget ? 28 : 24;
+    const stemUp = isLeft ? y >= 118 : y >= 52;
+    const stemX = stemUp ? (x + rx - 1.5) : (x - rx + 1.5);
+    const stemY2 = stemUp ? (y - stemLen) : (y + stemLen);
+    const filterAttr = (isTarget && glowFilter) ? `filter="${glowFilter}"` : '';
+
+    // Cabeza de nota (hueca para redonda/blanca, rellena para negra/corchea/semicorchea)
+    let headHtml = '';
+    if (isWhole || isHalf) {
+      headHtml = `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20, ${x}, ${y})" class="note-head ${isTarget ? 'target animate-pulse' : ''}" style="fill: #0f172a; stroke: ${noteColor}; stroke-width: ${isTarget ? 2.6 : 2.2};" ${filterAttr} />`;
+    } else {
+      headHtml = `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20, ${x}, ${y})" class="note-head ${isTarget ? 'target animate-pulse' : ''}" style="fill: ${noteColor};" ${filterAttr} />`;
+    }
+
+    // Plica (todas excepto redonda)
+    let stemHtml = '';
+    if (!isWhole) {
+      stemHtml = `<line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem" style="stroke: ${noteColor}; stroke-width: ${isTarget ? 2.2 : 1.8};" />`;
+    }
+
+    // Corchetes para corchea y semicorchea
+    let flagHtml = '';
+    if (isEighth || isSixteenth) {
+      const dir = stemUp ? 1 : -1;
+      flagHtml += `<path d="M ${stemX} ${stemY2} Q ${stemX + 8} ${stemY2 + 6 * dir} ${stemX + 6} ${stemY2 + 14 * dir}" fill="none" stroke="${noteColor}" stroke-width="${isTarget ? 2.1 : 1.7}" stroke-linecap="round" />`;
+      if (isSixteenth) {
+        flagHtml += `<path d="M ${stemX} ${stemY2 + 5 * dir} Q ${stemX + 8} ${stemY2 + 11 * dir} ${stemX + 6} ${stemY2 + 19 * dir}" fill="none" stroke="${noteColor}" stroke-width="${isTarget ? 2.1 : 1.7}" stroke-linecap="round" />`;
+      }
+    }
+
+    // Puntillo
+    const dotHtml = isDotted
+      ? `<circle cx="${x + rx + 4.5}" cy="${y - 1.5}" r="${isTarget ? 2.3 : 1.9}" fill="${noteColor}" />`
+      : '';
+
+    // Número de dedo (alto contraste tanto en notas huecas como rellenas)
+    let fingerHtml = '';
+    if (finger && fingerInfo) {
+      const textColor = (isWhole || isHalf) ? fingerInfo.hex : fingerInfo.textOnBadge;
+      const fontSize = isTarget ? 8.8 : 7.5;
+      fingerHtml = `<text x="${x}" y="${y + (isTarget ? 3.1 : 2.7)}" fill="${textColor}" font-size="${fontSize}" font-weight="900" text-anchor="middle">${finger}</text>`;
+    }
+
+    return `${headHtml}${stemHtml}${flagHtml}${dotHtml}${fingerHtml}`;
+  }
+
   renderSongGuide(currentStepOrNotes, upcomingSteps = [], targetHand = null, pastSteps = []) {
     if (!this.songLayer) return;
 
@@ -380,17 +439,35 @@ export class StaffVisualizer {
     const startX = 320; // Línea de pulsación fija
     const stepX = 55;
     const minVisibleX = 145; // Límite de las claves y compás a la izquierda
+    const beatsPerBar = (this.timeSignature && this.timeSignature.num) ? this.timeSignature.num : 4;
+
+    // Helper para dibujar barra divisoria de compás a la izquierda de un paso que inicia compás
+    const drawBarlineIfNeeded = (stepObj, x) => {
+      if (!stepObj || typeof stepObj.beatStart !== 'number' || stepObj.beatStart <= 0.001) return;
+      const barPos = stepObj.beatStart % beatsPerBar;
+      if (barPos < 0.02 || Math.abs(barPos - beatsPerBar) < 0.02) {
+        const bx = x - (stepX * 0.5);
+        if (bx > minVisibleX + 4 && bx < this.viewWidth - 20) {
+          scrollHtml += `
+            <line x1="${bx}" y1="${this.trebleTopLineY}" x2="${bx}" y2="${this.trebleTopLineY + 4 * this.lineSpacing}" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" />
+            <line x1="${bx}" y1="${this.bassTopLineY}" x2="${bx}" y2="${this.bassTopLineY + 4 * this.lineSpacing}" stroke="#94a3b8" stroke-width="1.3" opacity="0.5" />
+          `;
+        }
+      }
+    };
 
     // 1. Extraer y filtrar notas pasadas (que ya se tocaron y fluyen a la izquierda)
     if (Array.isArray(pastSteps) && pastSteps.length > 0) {
       const numPast = pastSteps.length;
       pastSteps.forEach((pStep, pIndex) => {
-        // Distancia hacia atrás respecto al actual: el último elemento de pastSteps es el más reciente (1 paso atrás)
         const distFromCurrent = numPast - pIndex;
         const x = startX - (distFromCurrent * stepX);
-        if (x < minVisibleX) return; // No solapar con la clave/compás
+        if (x < minVisibleX) return;
+
+        drawBarlineIfNeeded(pStep, x);
 
         let pRawNotes = [];
+        const stepDur = (pStep && !Array.isArray(pStep) && pStep.duration) ? pStep.duration : 1;
         if (Array.isArray(pStep)) {
           pRawNotes = pStep;
         } else if (pStep && Array.isArray(pStep.notes)) {
@@ -400,7 +477,6 @@ export class StaffVisualizer {
         }
 
         const filteredPast = this._filterNotesByHand(pRawNotes, targetHand);
-        // Opacidad decreciente hacia la izquierda
         const opacity = Math.max(0.15, 0.75 - (distFromCurrent - 1) * 0.25);
 
         filteredPast.forEach(noteItem => {
@@ -412,6 +488,7 @@ export class StaffVisualizer {
           const isLeft = noteHand === 'left';
           const fingerInfo = (typeof noteItem === 'object' && noteItem.finger) ? getFingerColorInfo(noteItem.finger, noteHand) : null;
           const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
+          const dur = (typeof noteItem === 'object' && noteItem.duration) ? noteItem.duration : stepDur;
           const y = data.y;
 
           const ledgerHtml = (data.ledgerLines || []).map(ly => `
@@ -422,16 +499,13 @@ export class StaffVisualizer {
             <text x="${x - 16}" y="${y + 4}" class="accidental-sharp past" style="fill: ${noteColor};" opacity="${opacity}">♯</text>
           ` : '';
 
-          const stemUp = isLeft ? y >= 118 : y >= 52;
-          const stemX = stemUp ? x + 6 : x - 6;
-          const stemY2 = stemUp ? y - 24 : y + 24;
+          const figureHtml = this._renderRhythmicNote({ x, y, duration: dur, noteColor, isLeft, isTarget: false, opacity });
 
           scrollHtml += `
             <g class="past-note-group" opacity="${opacity}">
               ${ledgerHtml}
               ${sharpHtml}
-              <ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" transform="rotate(-20, ${x}, ${y})" class="note-head past" style="fill: ${noteColor};" />
-              <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem past" style="stroke: ${noteColor}; stroke-width: 1.8;" />
+              ${figureHtml}
             </g>
           `;
         });
@@ -439,6 +513,9 @@ export class StaffVisualizer {
     }
 
     // 2. Normalizar y filtrar notas objetivo actuales (en la línea de pulsación X = startX)
+    drawBarlineIfNeeded(currentStepOrNotes, startX);
+    const currentStepDur = (currentStepOrNotes && !Array.isArray(currentStepOrNotes) && currentStepOrNotes.duration) ? currentStepOrNotes.duration : 1;
+
     let currentTargets = [];
     if (Array.isArray(currentStepOrNotes)) {
       currentTargets = currentStepOrNotes;
@@ -448,10 +525,9 @@ export class StaffVisualizer {
       const nName = typeof currentStepOrNotes === 'string' ? currentStepOrNotes : (currentStepOrNotes.note || currentStepOrNotes);
       const nHand = (typeof currentStepOrNotes === 'object' && currentStepOrNotes.hand) ? currentStepOrNotes.hand : targetHand;
       const nFinger = (typeof currentStepOrNotes === 'object' && currentStepOrNotes.finger) ? currentStepOrNotes.finger : null;
-      if (nName) currentTargets = [{ note: nName, hand: nHand, finger: nFinger }];
+      if (nName) currentTargets = [{ note: nName, hand: nHand, finger: nFinger, duration: currentStepDur }];
     }
 
-    // Filtro estricto por mano
     currentTargets = this._filterNotesByHand(currentTargets, targetHand);
 
     if (currentTargets.length > 0) {
@@ -464,12 +540,10 @@ export class StaffVisualizer {
         : null;
       const guideColor = firstFingerInfo ? firstFingerInfo.hex : (isBoth ? '#e2e8f0' : (hasLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)'));
 
-      // Marcador guía vertical fijo que atraviesa el Gran Pentagrama
       staticHtml += `
         <line x1="${startX}" y1="14" x2="${startX}" y2="166" class="guide-target-line" style="stroke: ${guideColor}; stroke-width: 2; opacity: 0.55;" />
       `;
 
-      // Insignia superior del acorde / notas simultáneas
       let badgeText = '';
       if (isBoth) {
         badgeText = '🤚✋ Ambas';
@@ -495,7 +569,6 @@ export class StaffVisualizer {
         <text x="${startX}" y="19" class="target-badge-text" style="fill: ${guideColor}; font-size: 11px; font-weight: 800; text-anchor: middle;">${badgeText}</text>
       `;
 
-      // Dibujar cada una de las notas del objetivo actual
       currentTargets.forEach(t => {
         const noteName = typeof t === 'string' ? t : (t.note || t);
         const data = this.notePositions[noteName];
@@ -506,6 +579,7 @@ export class StaffVisualizer {
         const fingerInfo = (typeof t === 'object' && t.finger) ? getFingerColorInfo(t.finger, noteHand) : null;
         const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
         const glowFilter = isLeft ? 'url(#glowCyan)' : 'url(#glowGold)';
+        const dur = (typeof t === 'object' && t.duration) ? t.duration : currentStepDur;
         const x = startX;
         const y = data.y;
 
@@ -517,22 +591,17 @@ export class StaffVisualizer {
           <text x="${x - 18}" y="${y + 5}" class="accidental-sharp target" style="fill: ${noteColor};">♯</text>
         ` : '';
 
-        const stemUp = isLeft ? y >= 118 : y >= 52;
-        const stemX = stemUp ? x + 7.5 : x - 7.5;
-        const stemY2 = stemUp ? y - 28 : y + 28;
-
-        const fingerNumHtml = (typeof t === 'object' && t.finger && fingerInfo) ? `
-          <circle cx="${x}" cy="${y}" r="6.2" fill="${fingerInfo.hex}" stroke="#0f172a" stroke-width="1" />
-          <text x="${x}" y="${y + 3}" fill="${fingerInfo.textOnBadge}" font-size="8.5" font-weight="900" text-anchor="middle">${t.finger}</text>
-        ` : '';
+        const figureHtml = this._renderRhythmicNote({
+          x, y, duration: dur, noteColor,
+          finger: (typeof t === 'object' ? t.finger : null),
+          fingerInfo, isLeft, isTarget: true, glowFilter
+        });
 
         scrollHtml += `
           <g class="target-note-item ${isLeft ? 'target-left-hand' : 'target-right-hand'}">
             ${ledgerHtml}
             ${sharpHtml}
-            <ellipse cx="${x}" cy="${y}" rx="9.5" ry="6.8" transform="rotate(-20, ${x}, ${y})" class="note-head target animate-pulse" style="fill: ${noteColor};" filter="${glowFilter}" />
-            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem target" style="stroke: ${noteColor}; stroke-width: 2.2;" />
-            ${fingerNumHtml}
+            ${figureHtml}
           </g>
         `;
       });
@@ -540,7 +609,11 @@ export class StaffVisualizer {
 
     // 3. Próximos pasos musicales en el pentagrama (X > startX)
     upcomingSteps.slice(0, 7).forEach((stepItem, i) => {
+      const x = startX + (i + 1) * stepX;
+      drawBarlineIfNeeded(stepItem, x);
+
       let stepRaw = [];
+      const stepDur = (stepItem && !Array.isArray(stepItem) && stepItem.duration) ? stepItem.duration : 1;
       if (Array.isArray(stepItem)) {
         stepRaw = stepItem;
       } else if (stepItem && Array.isArray(stepItem.notes)) {
@@ -552,7 +625,6 @@ export class StaffVisualizer {
       const filteredUpcoming = this._filterNotesByHand(stepRaw, targetHand);
       if (filteredUpcoming.length === 0) return;
 
-      const x = startX + (i + 1) * stepX;
       const opacity = Math.max(0.25, 0.9 - i * 0.1);
 
       filteredUpcoming.forEach(noteItem => {
@@ -564,6 +636,7 @@ export class StaffVisualizer {
         const isLeft = noteHand === 'left';
         const fingerInfo = (typeof noteItem === 'object' && noteItem.finger) ? getFingerColorInfo(noteItem.finger, noteHand) : null;
         const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
+        const dur = (typeof noteItem === 'object' && noteItem.duration) ? noteItem.duration : stepDur;
         const y = data.y;
 
         const ledgerHtml = (data.ledgerLines || []).map(ly => `
@@ -574,21 +647,17 @@ export class StaffVisualizer {
           <text x="${x - 16}" y="${y + 4}" class="accidental-sharp upcoming" style="fill: ${noteColor};" opacity="${opacity}">♯</text>
         ` : '';
 
-        const stemUp = isLeft ? y >= 118 : y >= 52;
-        const stemX = stemUp ? x + 6 : x - 6;
-        const stemY2 = stemUp ? y - 24 : y + 24;
-
-        const fingerLabelHtml = (typeof noteItem === 'object' && noteItem.finger && fingerInfo) ? `
-          <text x="${x}" y="${y + 2.8}" fill="${fingerInfo.textOnBadge}" font-size="7.5" font-weight="900" text-anchor="middle">${noteItem.finger}</text>
-        ` : '';
+        const figureHtml = this._renderRhythmicNote({
+          x, y, duration: dur, noteColor,
+          finger: (typeof noteItem === 'object' ? noteItem.finger : null),
+          fingerInfo, isLeft, isTarget: false, opacity
+        });
 
         scrollHtml += `
           <g class="upcoming-note-group" opacity="${opacity}">
             ${ledgerHtml}
             ${sharpHtml}
-            <ellipse cx="${x}" cy="${y}" rx="7.8" ry="5.8" transform="rotate(-20, ${x}, ${y})" class="note-head upcoming" style="fill: ${noteColor}; opacity: ${opacity};" />
-            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem upcoming" style="stroke: ${noteColor}; opacity: ${opacity};" />
-            ${fingerLabelHtml}
+            ${figureHtml}
           </g>
         `;
       });

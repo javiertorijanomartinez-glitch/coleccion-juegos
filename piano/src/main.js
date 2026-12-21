@@ -200,7 +200,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // 6. Listener del Game Engine para cambios de estado (UI Reactiva)
-  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, isPlayingDemo, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
+  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, isPlayingDemo, isMetronomePlaying, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
+    if (typeof isMetronomePlaying === 'boolean') {
+      btnToggleMetronomePlay.textContent = isMetronomePlaying ? '⏸ Detener' : '▶ Iniciar';
+      btnToggleMetronomePlay.style.background = isMetronomePlaying ? 'var(--accent-rose)' : 'var(--accent-gold)';
+      btnMetronome.classList.toggle('active', isMetronomePlaying);
+    }
+
     if (currentSong && mode !== 'lesson') {
       currentSongTitleEl.textContent = currentSong.title;
     }
@@ -520,6 +526,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnToggleMetronomePlay.addEventListener('click', () => {
     unlockAudio();
     const playing = metronome.toggle();
+    gameEngine.learnMetronomeAutoStarted = false;
     btnToggleMetronomePlay.textContent = playing ? '⏸ Detener' : '▶ Iniciar';
     btnToggleMetronomePlay.style.background = playing ? 'var(--accent-rose)' : 'var(--accent-gold)';
     btnMetronome.classList.toggle('active', playing);

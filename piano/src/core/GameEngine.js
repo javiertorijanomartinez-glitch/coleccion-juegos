@@ -25,6 +25,15 @@ export class GameEngine {
 
     // Conjunto de notas requeridas pendientes en el pulso actual de aprendizaje
     this.pendingTargetNotes = new Set();
+    // Registro de aciertos recientes para evitar falsos errores por rebote táctil o nota mantenida
+    this.recentlyHitNotes = new Map();
+
+    // Estado de ritmo guiado con metrónomo y espera en modo Aprender
+    this.learnStepCompleted = false;
+    this.learnStepStartTime = 0;
+    this.learnStepDurationMs = 500;
+    this.learnAnimFrameId = null;
+    this.learnMetronomeAutoStarted = false;
 
     // Estado de reproducción automática (Demo)
     this.isPlayingDemo = false;
@@ -38,16 +47,35 @@ export class GameEngine {
 
   setMode(newMode) {
     this.stopDemo();
+    this._stopLearnTempoLoop();
+
+    // Si salimos de modo Guiado y habíamos arrancado el metrónomo automáticamente, detenerlo
+    if (this.mode === 'learn' && newMode !== 'learn' && this.learnMetronomeAutoStarted) {
+      this.metronome.stop();
+      this.learnMetronomeAutoStarted = false;
+    }
+
     this.mode = newMode;
     this.currentNoteIndex = 0;
     this.streak = 0;
+    this.recentlyHitNotes.clear();
 
     if (newMode === 'free') {
       this.staff.clearTargetNote();
       this.keyboard.clearTargetKeys();
     } else if (newMode === 'learn') {
       this.score = 0;
+      const song = this.songs.getCurrentSong();
+      if (song) {
+        this.metronome.setBpm(song.bpm || 100);
+        this.metronome.setTimeSignature(song.timeSignature || 4);
+      }
+      if (!this.metronome.isPlaying) {
+        this.metronome.start();
+        this.learnMetronomeAutoStarted = true;
+      }
       this._updateLearnTarget();
+      this._startLearnTempoLoop();
     } else if (newMode === 'demo') {
       this.startDemo();
     } else if (newMode === 'lesson') {
@@ -113,7 +141,14 @@ export class GameEngine {
 
       if (this.mode === 'learn') {
         this.score = 0;
+        this.recentlyHitNotes.clear();
+        this._stopLearnTempoLoop();
+        if (!this.metronome.isPlaying) {
+          this.metronome.start();
+          this.learnMetronomeAutoStarted = true;
+        }
         this._updateLearnTarget();
+        this._startLearnTempoLoop();
       } else if (this.mode === 'demo') {
         this.startDemo();
       }
@@ -174,7 +209,52 @@ export class GameEngine {
       const song = this.songs.getCurrentSong();
       if (!song || !song.notes || song.notes.length === 0) return;
 
+      const now = Date.now();
+      const lastHitAt = this.recentlyHitNotes.get(noteName) || 0;
+
+      // Si el paso actual ya fue acertado y la partitura está avanzando suavemente al ritmo
+      // hacia la siguiente nota, permitimos adelantarse ligeramente (>= 30% del pulso)
+      if (this.learnStepCompleted) {
+        const elapsed = performance.now() - this.learnStepStartTime;
+        const progress = this.learnStepDurationMs > 0 ? (elapsed / this.learnStepDurationMs) : 1;
+
+        // Evitar falso error si el usuario tocó la misma nota recién acertada dentro del pulso
+        if (now - lastHitAt < 320) {
+          return;
+        }
+
+        if (progress >= 0.30 && this.currentNoteIndex + 1 < song.notes.length) {
+          const nextStep = song.notes[this.currentNoteIndex + 1];
+          const nextRequired = this._getRequiredNotesForStep(nextStep);
+          if (nextRequired.some(n => n.note === noteName)) {
+            // Avanzar al siguiente paso y procesar este acierto inmediatamente
+            this.currentNoteIndex++;
+            this._updateLearnTarget();
+            // Continuar abajo para registrar el acierto de noteName en el nuevo paso
+          } else {
+            // Nota distinta mientras avanza el compás: solo marcar error si no estaba en el paso recién tocado
+            const prevStep = song.notes[this.currentNoteIndex];
+            const wasInPrev = prevStep && prevStep.notes && prevStep.notes.some(n => n.note === noteName);
+            if (!wasInPrev) {
+              this.streak = 0;
+              this._flashErrorKey(noteName);
+              this._notifyState();
+            }
+            return;
+          }
+        } else {
+          // Aún muy pronto dentro de la duración de la nota recién tocada: ignorar sin marcar error
+          return;
+        }
+      }
+
       if (this.pendingTargetNotes.has(noteName)) {
+        // Evitar que un rebote de <75ms dispare dos veces la misma nota repetida
+        if (now - lastHitAt < 75) {
+          return;
+        }
+        this.recentlyHitNotes.set(noteName, now);
+
         // Acierto de una nota requerida en este pulso
         this.pendingTargetNotes.delete(noteName);
         if (this.staff.createHitParticle) {
@@ -185,24 +265,42 @@ export class GameEngine {
         this.streak++;
         if (this.streak > this.maxStreak) this.maxStreak = this.streak;
 
-        // Si se han completado todas las notas requeridas de este pulso/acorde, avanzamos al siguiente
+        // Si se han completado todas las notas requeridas de este pulso/acorde,
+        // marcamos el paso como completado y dejamos que la partitura avance al ritmo del metrónomo
         if (this.pendingTargetNotes.size === 0) {
-          this.currentNoteIndex++;
+          const currentStep = song.notes[this.currentNoteIndex];
+          const bpm = this.metronome.bpm || song.bpm || 100;
+          const durationBeats = (currentStep && currentStep.duration) ? currentStep.duration : 1;
 
-          if (this.currentNoteIndex >= song.notes.length) {
-            this._handleSongCompleted();
+          this.learnStepCompleted = true;
+          this.learnStepStartTime = performance.now();
+          this.learnStepDurationMs = Math.max(180, (60 / bpm) * 1000 * durationBeats);
+
+          // Limpiar resaltado del paso ya acertado y pre-iluminar suavemente el siguiente
+          if (this.currentNoteIndex + 1 >= song.notes.length) {
+            setTimeout(() => {
+              if (this.mode === 'learn' && this.currentNoteIndex + 1 >= song.notes.length) {
+                this.currentNoteIndex++;
+                this._handleSongCompleted();
+              }
+            }, Math.min(this.learnStepDurationMs, 450));
           } else {
-            this._updateLearnTarget();
+            const nextRequired = this._getRequiredNotesForStep(song.notes[this.currentNoteIndex + 1]);
+            this.keyboard.setTargetKeys(nextRequired);
           }
         } else {
-          // Aún quedan notas del acorde: actualizar teclas resaltadas restantes
-          const remainingTargets = Array.from(this.pendingTargetNotes).map(n => ({
-            note: n,
-            hand: this._isLeftHandNote(n) ? 'left' : 'right'
-          }));
+          // Aún quedan notas del acorde: actualizar teclas resaltadas restantes conservando dedo/mano
+          const currentStep = song.notes[this.currentNoteIndex];
+          const requiredAll = this._getRequiredNotesForStep(currentStep);
+          const remainingTargets = requiredAll.filter(n => this.pendingTargetNotes.has(n.note));
           this.keyboard.setTargetKeys(remainingTargets);
         }
       } else {
+        // Gracia de 300ms para la nota recién acertada (evita falsos rojos al no haber soltado aún)
+        if (now - lastHitAt < 300) {
+          return;
+        }
+
         // Verificar si la nota pertenece al pulso pero no era requerida por el filtro de mano
         const currentStep = song.notes[this.currentNoteIndex];
         const isInStep = currentStep && currentStep.notes && currentStep.notes.some(n => n.note === noteName);
@@ -226,6 +324,7 @@ export class GameEngine {
   }
 
   _updateLearnTarget() {
+    this.learnStepCompleted = false;
     const song = this.songs.getCurrentSong();
     if (!song || !song.notes || this.currentNoteIndex >= song.notes.length) {
       this.staff.clearTargetNote();
@@ -255,8 +354,47 @@ export class GameEngine {
     // En el pentagrama mostramos la partitura deslizante con notas pasadas y filtro de mano
     this.staff.setTargetNote(currentStep, upcoming, this.practiceHand, pastSteps);
 
-    // En el teclado resaltamos SOLO las teclas de la mano seleccionada
+    // En el teclado resaltamos SOLO las teclas de la mano seleccionada (con dedo/color)
     this.keyboard.setTargetKeys(requiredNotes);
+  }
+
+  _startLearnTempoLoop() {
+    this._stopLearnTempoLoop();
+    const tick = () => {
+      if (this.mode !== 'learn') {
+        this.learnAnimFrameId = null;
+        return;
+      }
+
+      if (this.learnStepCompleted) {
+        const song = this.songs.getCurrentSong();
+        const elapsed = performance.now() - this.learnStepStartTime;
+        const progress = this.learnStepDurationMs > 0 ? (elapsed / this.learnStepDurationMs) : 1;
+
+        if (progress >= 1) {
+          this.currentNoteIndex++;
+          if (!song || !song.notes || this.currentNoteIndex >= song.notes.length) {
+            this._handleSongCompleted();
+            return;
+          }
+          this._updateLearnTarget();
+          this._notifyState();
+        } else if (this.staff && this.staff.setBeatProgress) {
+          this.staff.setBeatProgress(progress);
+        }
+      }
+
+      this.learnAnimFrameId = requestAnimationFrame(tick);
+    };
+    this.learnAnimFrameId = requestAnimationFrame(tick);
+  }
+
+  _stopLearnTempoLoop() {
+    if (this.learnAnimFrameId) {
+      cancelAnimationFrame(this.learnAnimFrameId);
+      this.learnAnimFrameId = null;
+    }
+    this.learnStepCompleted = false;
   }
 
   _flashErrorKey(noteName) {
@@ -268,6 +406,11 @@ export class GameEngine {
   }
 
   _handleSongCompleted() {
+    this._stopLearnTempoLoop();
+    if (this.learnMetronomeAutoStarted) {
+      this.metronome.stop();
+      this.learnMetronomeAutoStarted = false;
+    }
     this.staff.clearTargetNote();
     this.keyboard.clearTargetKeys();
     if (this.onStateChange) {
@@ -279,6 +422,7 @@ export class GameEngine {
         totalNotes: this.songs.getCurrentSong().notes.length,
         score: this.score,
         streak: this.streak,
+        isMetronomePlaying: this.metronome.isPlaying,
         isFinished: true
       });
     }
@@ -593,6 +737,7 @@ export class GameEngine {
         score: this.score,
         streak: this.streak,
         isPlayingDemo: this.isPlayingDemo,
+        isMetronomePlaying: this.metronome.isPlaying,
         isFinished: song && song.notes && this.currentNoteIndex >= song.notes.length,
         // Datos de lección pedagógica
         currentLesson: lesson,

@@ -7,6 +7,8 @@
  * y diferenciación visual por color de Mano Izquierda (Azul) vs Mano Derecha (Dorado).
  */
 
+import { getColorSlotForFinger } from '../core/FingerColors.js';
+
 export class PianoKeyboard {
   constructor(containerElement, onNoteDown, onNoteUp) {
     this.container = containerElement;
@@ -21,6 +23,7 @@ export class PianoKeyboard {
     this.activeTouches = new Map(); // touchId -> noteName
     this.pressedKeys = new Set();
     this.targetKey = null;
+    this.lastTouchTime = 0;       // Evita eventos sintéticos de ratón tras toque táctil
 
     // Mapeo de teclas de teclado físico de PC
     this.pcKeyMap = {
@@ -119,29 +122,39 @@ export class PianoKeyboard {
         const isLeft = (hand === 'left') || (!hand && this._isLeftHandNote(noteName));
         keyEl.classList.add(isLeft ? 'target-left' : 'target-right');
 
-        // Renderizar insignia de número de dedo (1-5) si está presente (modo tutorial)
+        // Renderizar insignia y color por dedo (1-5) según posición de la mano
         if (t.finger) {
+          const colorSlot = getColorSlotForFinger(t.finger, isLeft ? 'left' : 'right');
+          keyEl.classList.add(`finger-color-${colorSlot}`);
+
           const badge = document.createElement('span');
-          badge.className = `key-finger-badge finger-${t.finger} ${isLeft ? 'left-hand' : 'right-hand'}`;
+          badge.className = `key-finger-badge finger-${t.finger} finger-color-${colorSlot} ${isLeft ? 'left-hand' : 'right-hand'}`;
           badge.textContent = t.finger;
           badge.title = `Dedo ${t.finger} (${isLeft ? 'Mano Izquierda' : 'Mano Derecha'})`;
           keyEl.appendChild(badge);
         }
 
         const kLeft = keyEl.offsetLeft;
+        const kRight = kLeft + keyEl.offsetWidth;
         if (kLeft < minLeft) minLeft = kLeft;
-        if (kLeft > maxLeft) maxLeft = kLeft;
+        if (kRight > maxLeft) maxLeft = kRight;
       }
     });
 
-    // Centrar la vista del teclado en el promedio de las teclas del acorde
+    // Solo desplazar el teclado si alguna tecla objetivo queda fuera del área visible
+    // (evita mover las teclas debajo de los dedos mientras se toca en tablet)
     if (minLeft !== Infinity && maxLeft !== -Infinity) {
       const pianoBed = this.container.querySelector('.piano-bed');
       if (pianoBed) {
-        const centerPos = (minLeft + maxLeft) / 2;
+        const viewLeft = pianoBed.scrollLeft;
         const bedWidth = pianoBed.clientWidth;
-        const targetScroll = centerPos - (bedWidth / 2);
-        pianoBed.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+        const viewRight = viewLeft + bedWidth;
+        const margin = 24;
+        if (minLeft < viewLeft + margin || maxLeft > viewRight - margin) {
+          const centerPos = (minLeft + maxLeft) / 2;
+          const targetScroll = centerPos - (bedWidth / 2);
+          pianoBed.scrollTo({ left: Math.max(0, targetScroll), behavior: 'smooth' });
+        }
       }
     }
   }
@@ -160,7 +173,10 @@ export class PianoKeyboard {
 
     const prevEls = this.container.querySelectorAll('.piano-key.is-target');
     prevEls.forEach(el => {
-      el.classList.remove('is-target', 'target-left', 'target-right');
+      el.classList.remove(
+        'is-target', 'target-left', 'target-right',
+        'finger-color-0', 'finger-color-1', 'finger-color-2', 'finger-color-3', 'finger-color-4'
+      );
     });
   }
 
@@ -334,6 +350,7 @@ export class PianoKeyboard {
   bindEvents() {
     // 1. Soporte Multi-táctil móvil de baja latencia
     const handleTouchStart = (e) => {
+      this.lastTouchTime = Date.now();
       e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
@@ -347,6 +364,7 @@ export class PianoKeyboard {
     };
 
     const handleTouchMove = (e) => {
+      this.lastTouchTime = Date.now();
       e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
@@ -369,6 +387,7 @@ export class PianoKeyboard {
     };
 
     const handleTouchEnd = (e) => {
+      this.lastTouchTime = Date.now();
       e.preventDefault();
       for (let i = 0; i < e.changedTouches.length; i++) {
         const touch = e.changedTouches[i];
@@ -390,6 +409,7 @@ export class PianoKeyboard {
     let mouseActiveNote = null;
 
     this.container.addEventListener('mousedown', (e) => {
+      if (Date.now() - this.lastTouchTime < 650) return;
       if (e.button !== 0) return;
       isMouseDown = true;
       const keyEl = e.target.closest('.piano-key');
@@ -400,7 +420,7 @@ export class PianoKeyboard {
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (!isMouseDown) return;
+      if (!isMouseDown || Date.now() - this.lastTouchTime < 650) return;
       const keyEl = document.elementFromPoint(e.clientX, e.clientY)?.closest('.piano-key');
       const currentNote = keyEl ? keyEl.dataset.note : null;
 
@@ -416,6 +436,7 @@ export class PianoKeyboard {
     });
 
     window.addEventListener('mouseup', () => {
+      if (Date.now() - this.lastTouchTime < 650) return;
       if (isMouseDown) {
         isMouseDown = false;
         if (mouseActiveNote) {
@@ -464,6 +485,9 @@ export class PianoKeyboard {
   }
 
   triggerNoteDown(noteName, keyEl = null) {
+    // Evitar doble disparo si la tecla ya está mantenida pulsada
+    if (this.pressedKeys.has(noteName)) return;
+
     if (!keyEl) {
       keyEl = this.container.querySelector(`[data-note="${noteName}"]`);
     }

@@ -1639,6 +1639,90 @@ html, body {
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.6);
 }
 
+/* Colores de posición de mano (Izquierda a Derecha: Verde, Amarillo, Lila, Azul, Rojo) */
+.piano-key.white-key.is-target.finger-color-0 {
+  background: linear-gradient(180deg, #dcfce7 0%, #86efac 60%, #22c55e 100%);
+  border: 2px solid #22c55e;
+  box-shadow: inset 0 0 14px rgba(34, 197, 94, 0.75), 0 0 12px rgba(34, 197, 94, 0.6);
+}
+.piano-key.white-key.is-target.finger-color-1 {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde047 60%, #eab308 100%);
+  border: 2px solid #eab308;
+  box-shadow: inset 0 0 14px rgba(234, 179, 8, 0.75), 0 0 12px rgba(234, 179, 8, 0.6);
+}
+.piano-key.white-key.is-target.finger-color-2 {
+  background: linear-gradient(180deg, #f3e8ff 0%, #d8b4fe 60%, #a855f7 100%);
+  border: 2px solid #a855f7;
+  box-shadow: inset 0 0 14px rgba(168, 85, 247, 0.75), 0 0 12px rgba(168, 85, 247, 0.6);
+}
+.piano-key.white-key.is-target.finger-color-3 {
+  background: linear-gradient(180deg, #dbeafe 0%, #93c5fd 60%, #3b82f6 100%);
+  border: 2px solid #3b82f6;
+  box-shadow: inset 0 0 14px rgba(59, 130, 246, 0.75), 0 0 12px rgba(59, 130, 246, 0.6);
+}
+.piano-key.white-key.is-target.finger-color-4 {
+  background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 60%, #ef4444 100%);
+  border: 2px solid #ef4444;
+  box-shadow: inset 0 0 14px rgba(239, 68, 68, 0.75), 0 0 12px rgba(239, 68, 68, 0.6);
+}
+
+.piano-key.black-key.is-target.finger-color-0 {
+  background: linear-gradient(180deg, #166534 0%, #16a34a 60%, #4ade80 100%);
+  border: 1.5px solid #4ade80;
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.85);
+}
+.piano-key.black-key.is-target.finger-color-1 {
+  background: linear-gradient(180deg, #854d0e 0%, #ca8a04 60%, #facc15 100%);
+  border: 1.5px solid #facc15;
+  box-shadow: 0 0 14px rgba(234, 179, 8, 0.85);
+}
+.piano-key.black-key.is-target.finger-color-2 {
+  background: linear-gradient(180deg, #6b21a8 0%, #9333ea 60%, #c084fc 100%);
+  border: 1.5px solid #c084fc;
+  box-shadow: 0 0 14px rgba(168, 85, 247, 0.85);
+}
+.piano-key.black-key.is-target.finger-color-3 {
+  background: linear-gradient(180deg, #1e40af 0%, #2563eb 60%, #60a5fa 100%);
+  border: 1.5px solid #60a5fa;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.85);
+}
+.piano-key.black-key.is-target.finger-color-4 {
+  background: linear-gradient(180deg, #991b1b 0%, #dc2626 60%, #f87171 100%);
+  border: 1.5px solid #f87171;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+}
+
+.key-finger-badge.finger-color-0 {
+  background: #22c55e;
+  color: #052e16;
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+}
+.key-finger-badge.finger-color-1 {
+  background: #eab308;
+  color: #422006;
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px rgba(234, 179, 8, 0.75);
+}
+.key-finger-badge.finger-color-2 {
+  background: #a855f7;
+  color: #ffffff;
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px rgba(168, 85, 247, 0.75);
+}
+.key-finger-badge.finger-color-3 {
+  background: #3b82f6;
+  color: #ffffff;
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px rgba(59, 130, 246, 0.75);
+}
+.key-finger-badge.finger-color-4 {
+  background: #ef4444;
+  color: #ffffff;
+  border: 2px solid #fff;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.75);
+}
+
 @keyframes finger-bounce {
   0% { transform: translateX(-50%) translateY(0); }
   100% { transform: translateX(-50%) translateY(-4px); }

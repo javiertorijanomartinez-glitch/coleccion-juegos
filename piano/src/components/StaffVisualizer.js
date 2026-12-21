@@ -5,6 +5,8 @@
  * y codificación visual de Mano Izquierda (Clave de Fa / Azul) vs Mano Derecha (Clave de Sol / Dorado).
  */
 
+import { getFingerColorInfo, SLOT_PALETTE } from '../core/FingerColors.js';
+
 export class StaffVisualizer {
   constructor(containerElement) {
     this.container = containerElement;
@@ -225,6 +227,22 @@ export class StaffVisualizer {
 
         <!-- Capa de efectos de partículas y destellos -->
         <g id="fxLayer"></g>
+
+        <!-- Leyenda compacta de colores por dedo (MD y MI) -->
+        <g id="fingerLegend" transform="translate(558, 6)">
+          <rect x="0" y="0" width="234" height="19" rx="5" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1" />
+          <text x="8" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MD</text>
+          ${SLOT_PALETTE.map((c, idx) => `
+            <circle cx="${33 + idx * 17}" cy="9.5" r="6" fill="${c.hex}" />
+            <text x="${33 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${idx + 1}</text>
+          `).join('')}
+          <line x1="114" y1="3" x2="114" y2="16" stroke="rgba(148,163,184,0.35)" stroke-width="1" />
+          <text x="122" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MI</text>
+          ${SLOT_PALETTE.map((c, idx) => `
+            <circle cx="${146 + idx * 17}" cy="9.5" r="6" fill="${c.hex}" />
+            <text x="${146 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${5 - idx}</text>
+          `).join('')}
+        </g>
       </svg>
     `;
 
@@ -249,7 +267,22 @@ export class StaffVisualizer {
     this.targetHand = hand;
     this.upcomingSteps = upcomingNotes;
     this.pastSteps = pastNotes;
+    this.setBeatProgress(0);
     this.renderSongGuide(currentStep, upcomingNotes, hand, pastNotes);
+  }
+
+  /**
+   * Desplaza suavemente la capa de notas entre el pulso actual (0) y el siguiente (1)
+   * para acompañar el ritmo del metrónomo en modo Guiado.
+   */
+  setBeatProgress(progress = 0) {
+    if (!this.songLayer) return;
+    const clamped = Math.max(0, Math.min(1, progress));
+    const notesScrollGroup = this.songLayer.querySelector('#songNotesScrollGroup');
+    if (notesScrollGroup) {
+      const offsetX = -(clamped * 55);
+      notesScrollGroup.setAttribute('transform', `translate(${offsetX.toFixed(1)}, 0)`);
+    }
   }
 
   clearTargetNote() {
@@ -342,7 +375,8 @@ export class StaffVisualizer {
   renderSongGuide(currentStepOrNotes, upcomingSteps = [], targetHand = null, pastSteps = []) {
     if (!this.songLayer) return;
 
-    let svgHtml = '';
+    let staticHtml = '';
+    let scrollHtml = '';
     const startX = 320; // Línea de pulsación fija
     const stepX = 55;
     const minVisibleX = 145; // Límite de las claves y compás a la izquierda
@@ -374,28 +408,30 @@ export class StaffVisualizer {
           const data = this.notePositions[noteName];
           if (!data) return;
 
-          const isLeft = (noteItem.hand || data.hand) === 'left';
-          const handColor = isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)';
+          const noteHand = (typeof noteItem === 'object' && noteItem.hand) ? noteItem.hand : data.hand;
+          const isLeft = noteHand === 'left';
+          const fingerInfo = (typeof noteItem === 'object' && noteItem.finger) ? getFingerColorInfo(noteItem.finger, noteHand) : null;
+          const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
           const y = data.y;
 
           const ledgerHtml = (data.ledgerLines || []).map(ly => `
-            <line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" class="ledger-line past" style="stroke: ${handColor};" opacity="${opacity}" />
+            <line x1="${x - 12}" y1="${ly}" x2="${x + 12}" y2="${ly}" class="ledger-line past" style="stroke: ${noteColor};" opacity="${opacity}" />
           `).join('');
 
           const sharpHtml = data.isSharp ? `
-            <text x="${x - 16}" y="${y + 4}" class="accidental-sharp past" style="fill: ${handColor};" opacity="${opacity}">♯</text>
+            <text x="${x - 16}" y="${y + 4}" class="accidental-sharp past" style="fill: ${noteColor};" opacity="${opacity}">♯</text>
           ` : '';
 
           const stemUp = isLeft ? y >= 118 : y >= 52;
           const stemX = stemUp ? x + 6 : x - 6;
           const stemY2 = stemUp ? y - 24 : y + 24;
 
-          svgHtml += `
+          scrollHtml += `
             <g class="past-note-group" opacity="${opacity}">
               ${ledgerHtml}
               ${sharpHtml}
-              <ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" transform="rotate(-20, ${x}, ${y})" class="note-head past" style="fill: ${handColor};" />
-              <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem past" style="stroke: ${handColor}; stroke-width: 1.8;" />
+              <ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" transform="rotate(-20, ${x}, ${y})" class="note-head past" style="fill: ${noteColor};" />
+              <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem past" style="stroke: ${noteColor}; stroke-width: 1.8;" />
             </g>
           `;
         });
@@ -411,7 +447,8 @@ export class StaffVisualizer {
     } else if (currentStepOrNotes) {
       const nName = typeof currentStepOrNotes === 'string' ? currentStepOrNotes : (currentStepOrNotes.note || currentStepOrNotes);
       const nHand = (typeof currentStepOrNotes === 'object' && currentStepOrNotes.hand) ? currentStepOrNotes.hand : targetHand;
-      if (nName) currentTargets = [{ note: nName, hand: nHand }];
+      const nFinger = (typeof currentStepOrNotes === 'object' && currentStepOrNotes.finger) ? currentStepOrNotes.finger : null;
+      if (nName) currentTargets = [{ note: nName, hand: nHand, finger: nFinger }];
     }
 
     // Filtro estricto por mano
@@ -422,10 +459,13 @@ export class StaffVisualizer {
       const hasRight = currentTargets.some(t => ((t.hand || (this.notePositions[t.note || t]?.hand)) !== 'left'));
       const isBoth = hasLeft && hasRight;
 
-      const guideColor = isBoth ? '#e2e8f0' : (hasLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
+      const firstFingerInfo = (!isBoth && currentTargets.length === 1 && currentTargets[0].finger)
+        ? getFingerColorInfo(currentTargets[0].finger, hasLeft ? 'left' : 'right')
+        : null;
+      const guideColor = firstFingerInfo ? firstFingerInfo.hex : (isBoth ? '#e2e8f0' : (hasLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)'));
 
-      // Marcador guía vertical que atraviesa el Gran Pentagrama
-      svgHtml += `
+      // Marcador guía vertical fijo que atraviesa el Gran Pentagrama
+      staticHtml += `
         <line x1="${startX}" y1="14" x2="${startX}" y2="166" class="guide-target-line" style="stroke: ${guideColor}; stroke-width: 2; opacity: 0.55;" />
       `;
 
@@ -436,20 +476,22 @@ export class StaffVisualizer {
       } else if (hasLeft) {
         const labels = currentTargets.map(t => {
           const d = this.notePositions[t.note || t];
-          return d ? (this.notationType === 'solfege' ? d.solfege : d.anglo) : (t.note || t);
+          const lbl = d ? (this.notationType === 'solfege' ? d.solfege : d.anglo) : (t.note || t);
+          return t.finger ? `${lbl} (${t.finger})` : lbl;
         }).join('+');
         badgeText = `✋ Izq: ${labels}`;
       } else {
         const labels = currentTargets.map(t => {
           const d = this.notePositions[t.note || t];
-          return d ? (this.notationType === 'solfege' ? d.solfege : d.anglo) : (t.note || t);
+          const lbl = d ? (this.notationType === 'solfege' ? d.solfege : d.anglo) : (t.note || t);
+          return t.finger ? `${lbl} (${t.finger})` : lbl;
         }).join('+');
         badgeText = `🤚 Der: ${labels}`;
       }
 
-      const badgeWidth = Math.max(70, badgeText.length * 7.5);
-      svgHtml += `
-        <rect x="${startX - badgeWidth / 2}" y="4" width="${badgeWidth}" height="22" rx="6" class="target-badge-bg" style="stroke: ${guideColor}; fill: rgba(15, 23, 42, 0.85);" />
+      const badgeWidth = Math.max(76, badgeText.length * 7.2);
+      staticHtml += `
+        <rect x="${startX - badgeWidth / 2}" y="4" width="${badgeWidth}" height="22" rx="6" class="target-badge-bg" style="stroke: ${guideColor}; fill: rgba(15, 23, 42, 0.88);" />
         <text x="${startX}" y="19" class="target-badge-text" style="fill: ${guideColor}; font-size: 11px; font-weight: 800; text-anchor: middle;">${badgeText}</text>
       `;
 
@@ -459,30 +501,38 @@ export class StaffVisualizer {
         const data = this.notePositions[noteName];
         if (!data) return;
 
-        const isLeft = (t.hand || data.hand) === 'left';
-        const handColor = isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)';
+        const noteHand = (typeof t === 'object' && t.hand) ? t.hand : data.hand;
+        const isLeft = noteHand === 'left';
+        const fingerInfo = (typeof t === 'object' && t.finger) ? getFingerColorInfo(t.finger, noteHand) : null;
+        const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
         const glowFilter = isLeft ? 'url(#glowCyan)' : 'url(#glowGold)';
         const x = startX;
         const y = data.y;
 
         const ledgerHtml = (data.ledgerLines || []).map(ly => `
-          <line x1="${x - 16}" y1="${ly}" x2="${x + 16}" y2="${ly}" class="ledger-line target" style="stroke: ${handColor};" />
+          <line x1="${x - 16}" y1="${ly}" x2="${x + 16}" y2="${ly}" class="ledger-line target" style="stroke: ${noteColor};" />
         `).join('');
 
         const sharpHtml = data.isSharp ? `
-          <text x="${x - 18}" y="${y + 5}" class="accidental-sharp target" style="fill: ${handColor};">♯</text>
+          <text x="${x - 18}" y="${y + 5}" class="accidental-sharp target" style="fill: ${noteColor};">♯</text>
         ` : '';
 
         const stemUp = isLeft ? y >= 118 : y >= 52;
         const stemX = stemUp ? x + 7.5 : x - 7.5;
         const stemY2 = stemUp ? y - 28 : y + 28;
 
-        svgHtml += `
+        const fingerNumHtml = (typeof t === 'object' && t.finger && fingerInfo) ? `
+          <circle cx="${x}" cy="${y}" r="6.2" fill="${fingerInfo.hex}" stroke="#0f172a" stroke-width="1" />
+          <text x="${x}" y="${y + 3}" fill="${fingerInfo.textOnBadge}" font-size="8.5" font-weight="900" text-anchor="middle">${t.finger}</text>
+        ` : '';
+
+        scrollHtml += `
           <g class="target-note-item ${isLeft ? 'target-left-hand' : 'target-right-hand'}">
             ${ledgerHtml}
             ${sharpHtml}
-            <ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" transform="rotate(-20, ${x}, ${y})" class="note-head target animate-pulse" style="fill: ${handColor};" filter="${glowFilter}" />
-            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem target" style="stroke: ${handColor}; stroke-width: 2.2;" />
+            <ellipse cx="${x}" cy="${y}" rx="9.5" ry="6.8" transform="rotate(-20, ${x}, ${y})" class="note-head target animate-pulse" style="fill: ${noteColor};" filter="${glowFilter}" />
+            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem target" style="stroke: ${noteColor}; stroke-width: 2.2;" />
+            ${fingerNumHtml}
           </g>
         `;
       });
@@ -503,7 +553,7 @@ export class StaffVisualizer {
       if (filteredUpcoming.length === 0) return;
 
       const x = startX + (i + 1) * stepX;
-      const opacity = Math.max(0.18, 0.85 - i * 0.11);
+      const opacity = Math.max(0.25, 0.9 - i * 0.1);
 
       filteredUpcoming.forEach(noteItem => {
         const noteName = typeof noteItem === 'string' ? noteItem : (noteItem.note || noteItem);
@@ -512,7 +562,8 @@ export class StaffVisualizer {
 
         const noteHand = (typeof noteItem === 'object' && noteItem.hand) ? noteItem.hand : data.hand;
         const isLeft = noteHand === 'left';
-        const handColor = isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)';
+        const fingerInfo = (typeof noteItem === 'object' && noteItem.finger) ? getFingerColorInfo(noteItem.finger, noteHand) : null;
+        const noteColor = fingerInfo ? fingerInfo.hex : (isLeft ? 'var(--accent-cyan)' : 'var(--accent-gold)');
         const y = data.y;
 
         const ledgerHtml = (data.ledgerLines || []).map(ly => `
@@ -520,25 +571,30 @@ export class StaffVisualizer {
         `).join('');
 
         const sharpHtml = data.isSharp ? `
-          <text x="${x - 16}" y="${y + 4}" class="accidental-sharp upcoming" style="fill: ${handColor};" opacity="${opacity}">♯</text>
+          <text x="${x - 16}" y="${y + 4}" class="accidental-sharp upcoming" style="fill: ${noteColor};" opacity="${opacity}">♯</text>
         ` : '';
 
         const stemUp = isLeft ? y >= 118 : y >= 52;
         const stemX = stemUp ? x + 6 : x - 6;
         const stemY2 = stemUp ? y - 24 : y + 24;
 
-        svgHtml += `
+        const fingerLabelHtml = (typeof noteItem === 'object' && noteItem.finger && fingerInfo) ? `
+          <text x="${x}" y="${y + 2.8}" fill="${fingerInfo.textOnBadge}" font-size="7.5" font-weight="900" text-anchor="middle">${noteItem.finger}</text>
+        ` : '';
+
+        scrollHtml += `
           <g class="upcoming-note-group" opacity="${opacity}">
             ${ledgerHtml}
             ${sharpHtml}
-            <ellipse cx="${x}" cy="${y}" rx="7.5" ry="5.5" transform="rotate(-20, ${x}, ${y})" class="note-head upcoming" style="fill: ${handColor}; opacity: ${opacity};" />
-            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem upcoming" style="stroke: ${handColor}; opacity: ${opacity};" />
+            <ellipse cx="${x}" cy="${y}" rx="7.8" ry="5.8" transform="rotate(-20, ${x}, ${y})" class="note-head upcoming" style="fill: ${noteColor}; opacity: ${opacity};" />
+            <line x1="${stemX}" y1="${y}" x2="${stemX}" y2="${stemY2}" class="note-stem upcoming" style="stroke: ${noteColor}; opacity: ${opacity};" />
+            ${fingerLabelHtml}
           </g>
         `;
       });
     });
 
-    this.songLayer.innerHTML = svgHtml;
+    this.songLayer.innerHTML = `${staticHtml}<g id="songNotesScrollGroup">${scrollHtml}</g>`;
   }
 
   createHitParticle(noteName) {

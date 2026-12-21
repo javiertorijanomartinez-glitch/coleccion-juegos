@@ -6,6 +6,7 @@
 
 import { SONG_LIBRARY } from './songLibrary.js';
 import { MidiParser } from './MidiParser.js';
+import { assignFingeringToSteps } from '../core/FingerColors.js';
 
 const STORAGE_KEY = 'piano_movil_custom_songs';
 
@@ -58,9 +59,10 @@ export class SongManager {
           note: item.note,
           hand: hand,
           duration: item.duration || 1,
-          notes: [{ note: item.note, hand: hand, duration: item.duration || 1 }]
+          notes: [{ note: item.note, hand: hand, duration: item.duration || 1, finger: item.finger }]
         };
       });
+      assignFingeringToSteps(song.notes);
     }
     song._normalized = true;
     return song;

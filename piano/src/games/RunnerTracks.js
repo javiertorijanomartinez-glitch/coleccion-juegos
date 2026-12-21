@@ -356,7 +356,10 @@ export const SIMON_PRESETS = [
   { id: 'random_pro', label: '🎲 Aleatorio (1 Octava)', type: 'random', notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'] },
   { id: 'scale_c', label: '🎼 Escala Do Mayor', type: 'fixed', notes: ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'B4', 'A4', 'G4', 'F4', 'E4', 'D4', 'C4'] },
   { id: 'scale_g', label: '🎼 Escala Sol Mayor (Fa♯)', type: 'fixed', notes: ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F#5', 'G5', 'F#5', 'E5', 'D5', 'C5', 'B4', 'A4', 'G4'] },
+  { id: 'scale_d', label: '🎼 Escala Re Mayor (Fa♯, Do♯)', type: 'fixed', notes: ['D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D5', 'C#5', 'B4', 'A4', 'G4', 'F#4', 'E4', 'D4'] },
+  { id: 'scale_f', label: '🎼 Escala Fa Mayor (Si♭)', type: 'fixed', notes: ['F4', 'G4', 'A4', 'A#4', 'C5', 'D5', 'E5', 'F5', 'E5', 'D5', 'C5', 'A#4', 'A4', 'G4', 'F4'] },
   { id: 'scale_am', label: '🎼 Escala La Menor', type: 'fixed', notes: ['A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5', 'A5', 'G5', 'F5', 'E5', 'D5', 'C5', 'B4', 'A4'] },
+  { id: 'scale_penta_c', label: '🎼 Pentatónica de Do', type: 'fixed', notes: ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'A4', 'G4', 'E4', 'D4', 'C4'] },
   ...RUNNER_TRACKS.map(t => ({
     id: `track_${t.id}`,
     label: t.title,

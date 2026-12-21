@@ -1000,5 +1000,189 @@ export const SONG_LIBRARY = [
       { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
       { note: 'E4', duration: 2 }
     ]
+  },
+
+  // --- PROGRESIONES CLÁSICAS Y ÉPICAS (CONCORDANCIA CON RUNNER Y SIMÓN) ---
+  {
+    id: 'gruta_rey_montana',
+    title: 'En la Gruta del Rey de la Montaña (Grieg) 🤚✋',
+    category: 'Clásica (2 Manos)',
+    bpm: 104,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      { duration: 0.5, hand: 'both', note: 'A4', notes: [{ note: 'A2', hand: 'left' }, { note: 'A4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'C5', notes: [{ note: 'E3', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'E5', notes: [{ note: 'A2', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 1, hand: 'both', note: 'E5', notes: [{ note: 'E3', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'D#5', notes: [{ note: 'B2', hand: 'left' }, { note: 'D#5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'both', note: 'D#5', notes: [{ note: 'E3', hand: 'left' }, { note: 'D#5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'D5', notes: [{ note: 'A#2', hand: 'left' }, { note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A#4', notes: [{ note: 'A#4', hand: 'right' }] },
+      { duration: 1, hand: 'both', note: 'D5', notes: [{ note: 'F3', hand: 'left' }, { note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'A4', notes: [{ note: 'A2', hand: 'left' }, { note: 'A4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'C5', notes: [{ note: 'E3', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'E5', notes: [{ note: 'A2', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'E5', notes: [{ note: 'E3', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A5', notes: [{ note: 'A5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'G5', notes: [{ note: 'C3', hand: 'left' }, { note: 'G5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E5', notes: [{ note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'both', note: 'C5', notes: [{ note: 'G2', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E5', notes: [{ note: 'E5', hand: 'right' }] },
+      { duration: 2, hand: 'both', note: 'G5', notes: [{ note: 'C3', hand: 'left' }, { note: 'G5', hand: 'right' }] }
+    ]
+  },
+  {
+    id: 'progresion_epica',
+    title: 'Progresión Épica (Am - F - C - G) 🤚✋',
+    category: 'Popular',
+    bpm: 100,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // La menor
+      { duration: 1, hand: 'both', note: 'A4', notes: [{ note: 'A2', hand: 'left' }, { note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E5', notes: [{ note: 'E5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A5', notes: [{ note: 'A5', hand: 'right' }] },
+      // Fa Mayor
+      { duration: 1, hand: 'both', note: 'F4', notes: [{ note: 'F2', hand: 'left' }, { note: 'F4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'F5', notes: [{ note: 'F5', hand: 'right' }] },
+      // Do Mayor
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E5', notes: [{ note: 'E5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G5', notes: [{ note: 'G5', hand: 'right' }] },
+      // Sol Mayor
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'G2', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 2, hand: 'both', note: 'A4', notes: [{ note: 'A2', hand: 'left' }, { note: 'A4', hand: 'right' }, { note: 'C5', hand: 'right' }, { note: 'E5', hand: 'right' }] }
+    ]
+  },
+
+  // --- ESCALAS BÁSICAS ---
+  {
+    id: 'escala_do_mayor',
+    title: 'Escala de Do Mayor (1 Octava)',
+    category: 'Escalas',
+    bpm: 92,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      { note: 'C4', duration: 1, hand: 'right', finger: 1 }, { note: 'D4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'E4', duration: 1, hand: 'right', finger: 3 }, { note: 'F4', duration: 1, hand: 'right', finger: 1 },
+      { note: 'G4', duration: 1, hand: 'right', finger: 2 }, { note: 'A4', duration: 1, hand: 'right', finger: 3 },
+      { note: 'B4', duration: 1, hand: 'right', finger: 4 }, { note: 'C5', duration: 2, hand: 'right', finger: 5 },
+      { note: 'B4', duration: 1, hand: 'right', finger: 4 }, { note: 'A4', duration: 1, hand: 'right', finger: 3 },
+      { note: 'G4', duration: 1, hand: 'right', finger: 2 }, { note: 'F4', duration: 1, hand: 'right', finger: 1 },
+      { note: 'E4', duration: 1, hand: 'right', finger: 3 }, { note: 'D4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'C4', duration: 2, hand: 'right', finger: 1 }
+    ]
+  },
+  {
+    id: 'escala_sol_mayor',
+    title: 'Escala de Sol Mayor (con Fa♯)',
+    category: 'Escalas',
+    bpm: 92,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      { note: 'G4', duration: 1, hand: 'right', finger: 1 }, { note: 'A4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'B4', duration: 1, hand: 'right', finger: 3 }, { note: 'C5', duration: 1, hand: 'right', finger: 1 },
+      { note: 'D5', duration: 1, hand: 'right', finger: 2 }, { note: 'E5', duration: 1, hand: 'right', finger: 3 },
+      { note: 'F#5', duration: 1, hand: 'right', finger: 4 }, { note: 'G5', duration: 2, hand: 'right', finger: 5 },
+      { note: 'F#5', duration: 1, hand: 'right', finger: 4 }, { note: 'E5', duration: 1, hand: 'right', finger: 3 },
+      { note: 'D5', duration: 1, hand: 'right', finger: 2 }, { note: 'C5', duration: 1, hand: 'right', finger: 1 },
+      { note: 'B4', duration: 1, hand: 'right', finger: 3 }, { note: 'A4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'G4', duration: 2, hand: 'right', finger: 1 }
+    ]
+  },
+  {
+    id: 'escala_re_mayor',
+    title: 'Escala de Re Mayor (Fa♯, Do♯)',
+    category: 'Escalas',
+    bpm: 92,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      { note: 'D4', duration: 1, hand: 'right', finger: 1 }, { note: 'E4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'F#4', duration: 1, hand: 'right', finger: 3 }, { note: 'G4', duration: 1, hand: 'right', finger: 1 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 2 }, { note: 'B4', duration: 1, hand: 'right', finger: 3 },
+      { note: 'C#5', duration: 1, hand: 'right', finger: 4 }, { note: 'D5', duration: 2, hand: 'right', finger: 5 },
+      { note: 'C#5', duration: 1, hand: 'right', finger: 4 }, { note: 'B4', duration: 1, hand: 'right', finger: 3 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 2 }, { note: 'G4', duration: 1, hand: 'right', finger: 1 },
+      { note: 'F#4', duration: 1, hand: 'right', finger: 3 }, { note: 'E4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'D4', duration: 2, hand: 'right', finger: 1 }
+    ]
+  },
+  {
+    id: 'escala_fa_mayor',
+    title: 'Escala de Fa Mayor (Si♭ / La♯)',
+    category: 'Escalas',
+    bpm: 92,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      { note: 'F4', duration: 1, hand: 'right', finger: 1 }, { note: 'G4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 3 }, { note: 'A#4', duration: 1, hand: 'right', finger: 4 },
+      { note: 'C5', duration: 1, hand: 'right', finger: 1 }, { note: 'D5', duration: 1, hand: 'right', finger: 2 },
+      { note: 'E5', duration: 1, hand: 'right', finger: 3 }, { note: 'F5', duration: 2, hand: 'right', finger: 4 },
+      { note: 'E5', duration: 1, hand: 'right', finger: 3 }, { note: 'D5', duration: 1, hand: 'right', finger: 2 },
+      { note: 'C5', duration: 1, hand: 'right', finger: 1 }, { note: 'A#4', duration: 1, hand: 'right', finger: 4 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 3 }, { note: 'G4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'F4', duration: 2, hand: 'right', finger: 1 }
+    ]
+  },
+  {
+    id: 'escala_la_menor',
+    title: 'Escala de La Menor (Natural)',
+    category: 'Escalas',
+    bpm: 92,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      { note: 'A4', duration: 1, hand: 'right', finger: 1 }, { note: 'B4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'C5', duration: 1, hand: 'right', finger: 3 }, { note: 'D5', duration: 1, hand: 'right', finger: 1 },
+      { note: 'E5', duration: 1, hand: 'right', finger: 2 }, { note: 'F5', duration: 1, hand: 'right', finger: 3 },
+      { note: 'G5', duration: 1, hand: 'right', finger: 4 }, { note: 'A5', duration: 2, hand: 'right', finger: 5 },
+      { note: 'G5', duration: 1, hand: 'right', finger: 4 }, { note: 'F5', duration: 1, hand: 'right', finger: 3 },
+      { note: 'E5', duration: 1, hand: 'right', finger: 2 }, { note: 'D5', duration: 1, hand: 'right', finger: 1 },
+      { note: 'C5', duration: 1, hand: 'right', finger: 3 }, { note: 'B4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'A4', duration: 2, hand: 'right', finger: 1 }
+    ]
+  },
+  {
+    id: 'escala_pentatonica_do',
+    title: 'Escala Pentatónica de Do (Improvisación)',
+    category: 'Escalas',
+    bpm: 100,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      { note: 'C4', duration: 1, hand: 'right', finger: 1 }, { note: 'D4', duration: 1, hand: 'right', finger: 2 },
+      { note: 'E4', duration: 1, hand: 'right', finger: 3 }, { note: 'G4', duration: 1, hand: 'right', finger: 4 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 5 }, { note: 'C5', duration: 2, hand: 'right', finger: 5 },
+      { note: 'A4', duration: 1, hand: 'right', finger: 4 }, { note: 'G4', duration: 1, hand: 'right', finger: 3 },
+      { note: 'E4', duration: 1, hand: 'right', finger: 2 }, { note: 'D4', duration: 1, hand: 'right', finger: 1 },
+      { note: 'C4', duration: 2, hand: 'right', finger: 1 }
+    ]
   }
 ];

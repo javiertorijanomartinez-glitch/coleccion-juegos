@@ -79,6 +79,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let activeMiniGame = null; // null | 'invaders' | 'simon'
   let invadersGame = null;
   let simonGame = null;
+  let exitMiniGames = () => {};
 
   const handleNoteDown = (noteName) => {
     unlockAudio();
@@ -1101,8 +1102,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (settingsModal) settingsModal.classList.remove('active');
     });
   }
-  if (btnQuickRecord) {
-    btnQuickRecord.addEventListener('click', () => {
+  const btnQuickRecordEl = document.getElementById('btnQuickRecord');
+  if (btnQuickRecordEl) {
+    btnQuickRecordEl.addEventListener('click', () => {
       if (settingsModal) settingsModal.classList.remove('active');
     });
   }
@@ -1127,7 +1129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   // Gestión de Minijuegos (Piano Invaders y Simón Musical)
-  const exitMiniGames = () => {
+  exitMiniGames = () => {
     if (invadersGame) invadersGame.stop();
     if (simonGame) simonGame.stop();
     activeMiniGame = null;

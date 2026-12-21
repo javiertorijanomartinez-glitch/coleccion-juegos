@@ -3,10 +3,10 @@
   "name": "Piano Móvil",
   "short_name": "Piano",
   "description": "Piano digital táctil con partituras, lecciones, metrónomo y soporte MIDI",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/coleccion-juegos/piano/dist/index.html",
+  "scope": "/coleccion-juegos/piano/dist/",
   "display": "standalone",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#0a0e17",
   "theme_color": "#0a0e17",
   "icons": [

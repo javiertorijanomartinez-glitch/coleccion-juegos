@@ -1,4 +1,4 @@
-const CACHE_NAME = 'piano-movil-dist-v8';
+const CACHE_NAME = 'piano-movil-dist-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -26,6 +26,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
   event.respondWith(
     fetch(event.request)
       .then((res) => {
@@ -39,8 +42,9 @@ self.addEventListener('fetch', (event) => {
         caches.match(event.request).then((cached) => {
           if (cached) return cached;
           if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
+            return caches.match('./index.html').then((idx) => idx || Response.error());
           }
+          return Response.error();
         })
       )
   );

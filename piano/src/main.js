@@ -17,17 +17,18 @@ import { OnlineSongService } from './songs/OnlineSongService.js';
 import { LessonManager } from './lessons/LessonManager.js';
 import { LessonValidator } from './lessons/LessonValidator.js';
 
-// Registro inmediato del Service Worker con auto-actualización real en PWA móvil/tablet
+// Registro inmediato del Service Worker con auto-actualización segura en PWA móvil/tablet
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const hadController = Boolean(navigator.serviceWorker.controller);
   let reloadingForSw = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloadingForSw) return;
+    // Solo recargar si ya existía un SW previo (evita abortar el primer arranque del WebAPK)
+    if (!hadController || reloadingForSw) return;
     reloadingForSw = true;
     window.location.reload();
   });
 
   navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
-    // Comprobar actualizaciones cada vez que la app vuelve a primer plano en móvil/tablet
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
         reg.update().catch(() => {});

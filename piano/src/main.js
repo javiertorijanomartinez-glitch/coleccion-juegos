@@ -7,6 +7,7 @@
 import { AudioEngine } from './audio/AudioEngine.js';
 import { Metronome } from './audio/Metronome.js';
 import { StaffVisualizer } from './components/StaffVisualizer.js';
+import { WaterfallVisualizer } from './components/WaterfallVisualizer.js';
 import { PianoKeyboard } from './components/PianoKeyboard.js';
 import { SongManager } from './songs/SongManager.js';
 import { GameEngine } from './core/GameEngine.js';
@@ -15,9 +16,23 @@ import { OnlineSongService } from './songs/OnlineSongService.js';
 import { LessonManager } from './lessons/LessonManager.js';
 import { LessonValidator } from './lessons/LessonValidator.js';
 
-// Registro inmediato del Service Worker para instalación PWA y modo offline
+// Registro inmediato del Service Worker con auto-actualización real en PWA móvil/tablet
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  let reloadingForSw = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloadingForSw) return;
+    reloadingForSw = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker.register('./sw.js', { scope: './' }).then((reg) => {
+    // Comprobar actualizaciones cada vez que la app vuelve a primer plano en móvil/tablet
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        reg.update().catch(() => {});
+      }
+    });
+  }).catch(() => {});
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -34,6 +49,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const staffVisualizer = new StaffVisualizer(staffContainer);
 
   const pianoContainer = document.getElementById('pianoContainer');
+  const waterfallContainer = document.getElementById('waterfallContainer');
+  const waterfallVisualizer = waterfallContainer ? new WaterfallVisualizer(waterfallContainer, pianoContainer) : null;
   let pianoKeyboard = null;
 
   // Interacción de audio segura en móviles (desbloqueo inmediato en cualquier interacción)
@@ -75,6 +92,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   pianoKeyboard = new PianoKeyboard(pianoContainer, handleNoteDown, handleNoteUp);
   pianoKeyboard.onRangeChange = () => {
     if (typeof updateOctaveUI === 'function') updateOctaveUI();
+    if (waterfallVisualizer) waterfallVisualizer.render();
   };
 
   // 3. Inicializar Game Engine
@@ -82,6 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     audioEngine,
     metronome,
     staffVisualizer,
+    waterfallVisualizer,
     pianoKeyboard,
     songManager,
     lessonManager,
@@ -172,12 +191,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   const completedSongTitle = document.getElementById('completedSongTitle');
   const finalScore = document.getElementById('finalScore');
   const finalAccuracy = document.getElementById('finalAccuracy');
+  const finalHits = document.getElementById('finalHits');
+  const finalMistakes = document.getElementById('finalMistakes');
+  const finalMaxStreak = document.getElementById('finalMaxStreak');
   const btnReplaySong = document.getElementById('btnReplaySong');
   const btnNextSong = document.getElementById('btnNextSong');
   const countdownOverlay = document.getElementById('countdownOverlay');
   const countdownNumber = document.getElementById('countdownNumber');
   const speedSelectorGroup = document.getElementById('speedSelectorGroup');
   const songCategoryFilters = document.getElementById('songCategoryFilters');
+  const btnLoopAB = document.getElementById('btnLoopAB');
+  const loopABLabel = document.getElementById('loopABLabel');
+  const btnViewToggle = document.getElementById('btnViewToggle');
+  const viewToggleLabel = document.getElementById('viewToggleLabel');
+  const btnInstrument = document.getElementById('btnInstrument');
+  const instrumentLabel = document.getElementById('instrumentLabel');
+  const btnAppRefresh = document.getElementById('btnAppRefresh');
 
   // 5. Conectar Metrónomo con la UI (Flash de beats)
   const updateBeatDots = (beatsCount) => {
@@ -206,11 +235,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   // 6. Listener del Game Engine para cambios de estado (UI Reactiva)
-  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, accuracy, earnedStars, speedMultiplier, countdownValue, isPlayingDemo, isMetronomePlaying, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
+  gameEngine.onStateChange = ({ mode, practiceHand, currentSong, noteIndex, totalNotes, score, streak, hits, mistakes, maxStreak, accuracy, earnedStars, speedMultiplier, loopStart, loopEnd, countdownValue, isPlayingDemo, isMetronomePlaying, isFinished, currentLesson, lessonStep, lessonStepIndex, lessonTotalSteps }) => {
     if (typeof isMetronomePlaying === 'boolean') {
       btnToggleMetronomePlay.textContent = isMetronomePlaying ? '⏸ Detener' : '▶ Iniciar';
       btnToggleMetronomePlay.style.background = isMetronomePlaying ? 'var(--accent-rose)' : 'var(--accent-gold)';
       btnMetronome.classList.toggle('active', isMetronomePlaying);
+    }
+
+    if (btnLoopAB && loopABLabel) {
+      btnLoopAB.classList.remove('loop-pending', 'loop-active');
+      if (loopStart !== null && loopStart !== undefined && loopEnd !== null && loopEnd !== undefined) {
+        btnLoopAB.classList.add('loop-active');
+        loopABLabel.textContent = `A${loopStart + 1}-B${loopEnd + 1}`;
+      } else if (loopStart !== null && loopStart !== undefined) {
+        btnLoopAB.classList.add('loop-pending');
+        loopABLabel.textContent = `A:${loopStart + 1}…`;
+      } else {
+        loopABLabel.textContent = 'A-B';
+      }
     }
 
     if (countdownOverlay && countdownNumber) {
@@ -302,6 +344,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       completedSongTitle.textContent = currentSong ? currentSong.title : '';
       finalScore.textContent = score;
       if (finalAccuracy) finalAccuracy.textContent = `${typeof accuracy === 'number' ? accuracy : 100}%`;
+      if (finalHits) finalHits.textContent = typeof hits === 'number' ? hits : 0;
+      if (finalMistakes) finalMistakes.textContent = typeof mistakes === 'number' ? mistakes : 0;
+      if (finalMaxStreak) finalMaxStreak.textContent = typeof maxStreak === 'number' ? maxStreak : 0;
       if (celebrationStars) {
         const s = earnedStars || 3;
         celebrationStars.textContent = '⭐'.repeat(s) + '☆'.repeat(Math.max(0, 3 - s));
@@ -847,7 +892,74 @@ document.addEventListener('DOMContentLoaded', async () => {
     notationLabel.textContent = mode.label;
     pianoKeyboard.setNotation(mode.type);
     staffVisualizer.setNotation(mode.type === 'none' ? 'solfege' : mode.type);
+    if (waterfallVisualizer) waterfallVisualizer.setNotation(mode.type);
   });
+
+  // Botón forzar recarga / actualización PWA al tocar el logo 🎹 PIANO
+  if (btnAppRefresh) {
+    btnAppRefresh.addEventListener('click', async () => {
+      try {
+        if ('caches' in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ('serviceWorker' in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update()));
+        }
+      } catch (e) {}
+      window.location.reload();
+    });
+  }
+
+  // Botón Bucle A-B
+  if (btnLoopAB) {
+    btnLoopAB.addEventListener('click', () => {
+      unlockAudio();
+      gameEngine.toggleLoopAB();
+    });
+  }
+
+  // Alternar vista Pentagrama <-> Notas cayendo (Cascada Synthesia)
+  let isWaterfallView = false;
+  if (btnViewToggle && waterfallVisualizer) {
+    btnViewToggle.addEventListener('click', () => {
+      isWaterfallView = !isWaterfallView;
+      staffContainer.classList.toggle('hidden', isWaterfallView);
+      waterfallVisualizer.setVisible(isWaterfallView);
+      btnViewToggle.classList.toggle('active', isWaterfallView);
+      if (viewToggleLabel) {
+        viewToggleLabel.textContent = isWaterfallView ? 'Pentagrama' : 'Cascada';
+      }
+    });
+
+    // Redibujar cascada si el usuario desplaza el teclado horizontalmente
+    pianoContainer.addEventListener('scroll', () => {
+      if (isWaterfallView) waterfallVisualizer.render();
+    }, true);
+  }
+
+  // Selector de Sonido / Instrumento
+  const instruments = [
+    { id: 'piano', label: '🎹 Piano' },
+    { id: 'epiano', label: '🎸 Eléctrico' },
+    { id: 'bells', label: '🔔 Campanas' },
+    { id: 'organ', label: '⛪ Órgano' },
+    { id: 'synth', label: '🎛️ Synth' }
+  ];
+  let instrumentIdx = 0;
+  if (btnInstrument && instrumentLabel) {
+    btnInstrument.addEventListener('click', () => {
+      unlockAudio();
+      instrumentIdx = (instrumentIdx + 1) % instruments.length;
+      const inst = instruments[instrumentIdx];
+      audioEngine.setInstrument(inst.id);
+      instrumentLabel.textContent = inst.label;
+      // Nota breve de muestra para escuchar el nuevo sonido
+      audioEngine.playNote('C5', 0.7);
+      setTimeout(() => audioEngine.stopNote('C5'), 220);
+    });
+  }
 
   // Selector rápido de velocidad (50% / 75% / 100%)
   if (speedSelectorGroup) {

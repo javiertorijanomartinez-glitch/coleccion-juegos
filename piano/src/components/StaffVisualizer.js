@@ -228,19 +228,19 @@ export class StaffVisualizer {
         <!-- Capa de efectos de partículas y destellos -->
         <g id="fxLayer"></g>
 
-        <!-- Leyenda compacta de colores por dedo (MD y MI) -->
+        <!-- Leyenda compacta de colores por dedo (MI a la izquierda, MD a la derecha) -->
         <g id="fingerLegend" transform="translate(558, 6)">
           <rect x="0" y="0" width="234" height="19" rx="5" fill="rgba(15, 23, 42, 0.78)" stroke="rgba(148, 163, 184, 0.25)" stroke-width="1" />
-          <text x="8" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MD</text>
+          <text x="8" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MI</text>
           ${SLOT_PALETTE.map((c, idx) => `
             <circle cx="${33 + idx * 17}" cy="9.5" r="6" fill="${c.hex}" />
-            <text x="${33 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${idx + 1}</text>
+            <text x="${33 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${5 - idx}</text>
           `).join('')}
           <line x1="114" y1="3" x2="114" y2="16" stroke="rgba(148,163,184,0.35)" stroke-width="1" />
-          <text x="122" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MI</text>
+          <text x="122" y="13" fill="#cbd5e1" font-size="8.5" font-weight="700">MD</text>
           ${SLOT_PALETTE.map((c, idx) => `
             <circle cx="${146 + idx * 17}" cy="9.5" r="6" fill="${c.hex}" />
-            <text x="${146 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${5 - idx}</text>
+            <text x="${146 + idx * 17}" y="12.3" fill="${c.textOnBadge}" font-size="8" font-weight="800" text-anchor="middle">${idx + 1}</text>
           `).join('')}
         </g>
       </svg>

@@ -7,14 +7,19 @@
  */
 
 export class GameEngine {
-  constructor({ audioEngine, metronome, staffVisualizer, pianoKeyboard, songManager, lessonManager = null, lessonValidator = null }) {
+  constructor({ audioEngine, metronome, staffVisualizer, waterfallVisualizer = null, pianoKeyboard, songManager, lessonManager = null, lessonValidator = null }) {
     this.audio = audioEngine;
     this.metronome = metronome;
     this.staff = staffVisualizer;
+    this.waterfall = waterfallVisualizer;
     this.keyboard = pianoKeyboard;
     this.songs = songManager;
     this.lessonManager = lessonManager;
     this.lessonValidator = lessonValidator;
+
+    // Bucle de práctica A-B
+    this.loopStart = null;
+    this.loopEnd = null;
 
     this.mode = 'free'; // 'free', 'learn', 'demo', 'lesson'
     this.practiceHand = 'both'; // 'both', 'right', 'left'
@@ -73,6 +78,7 @@ export class GameEngine {
 
     if (newMode === 'free') {
       this.staff.clearTargetNote();
+      if (this.waterfall) this.waterfall.clearTargetNote();
       this.keyboard.clearTargetKeys();
     } else if (newMode === 'learn') {
       this.score = 0;
@@ -126,6 +132,8 @@ export class GameEngine {
     const song = this.songs.selectSong(songId);
     if (song) {
       this.currentNoteIndex = 0;
+      this.loopStart = null;
+      this.loopEnd = null;
       this.streak = 0;
       this.learnHits = 0;
       this.learnMistakes = 0;
@@ -357,11 +365,40 @@ export class GameEngine {
     }
   }
 
+  toggleLoopAB() {
+    const song = this.songs.getCurrentSong();
+    if (!song || !song.notes || song.notes.length < 2) return { loopStart: null, loopEnd: null };
+
+    if (this.loopStart === null) {
+      this.loopStart = Math.min(this.currentNoteIndex, song.notes.length - 2);
+      this.loopEnd = null;
+    } else if (this.loopEnd === null) {
+      if (this.currentNoteIndex > this.loopStart + 1) {
+        this.loopEnd = Math.min(this.currentNoteIndex, song.notes.length - 1);
+      } else {
+        this.loopEnd = Math.min(song.notes.length - 1, this.loopStart + 8);
+      }
+      this.currentNoteIndex = this.loopStart;
+      if (this.mode === 'learn') {
+        this._updateLearnTarget();
+      } else if (this.mode === 'demo' && !this.isPlayingDemo) {
+        this._showDemoTarget();
+      }
+    } else {
+      this.loopStart = null;
+      this.loopEnd = null;
+    }
+
+    this._notifyState();
+    return { loopStart: this.loopStart, loopEnd: this.loopEnd };
+  }
+
   _updateLearnTarget() {
     this.learnStepCompleted = false;
     const song = this.songs.getCurrentSong();
     if (!song || !song.notes || this.currentNoteIndex >= song.notes.length) {
       this.staff.clearTargetNote();
+      if (this.waterfall) this.waterfall.clearTargetNote();
       this.keyboard.clearTargetKeys();
       return;
     }
@@ -388,6 +425,7 @@ export class GameEngine {
       const upcoming = song.notes.slice(this.currentNoteIndex + 1, this.currentNoteIndex + 8);
       this.pendingTargetNotes = new Set();
       this.staff.setTargetNote(currentStep, upcoming, this.practiceHand, pastSteps);
+      if (this.waterfall) this.waterfall.setTargetNote(currentStep, upcoming, this.practiceHand);
       this.keyboard.clearTargetKeys();
 
       this.learnStepCompleted = true;
@@ -401,8 +439,9 @@ export class GameEngine {
 
     this.pendingTargetNotes = new Set(requiredNotes.map(n => n.note));
 
-    // En el pentagrama mostramos la partitura deslizante con notas pasadas y filtro de mano
+    // En el pentagrama y cascada mostramos la partitura deslizante
     this.staff.setTargetNote(currentStep, upcoming, this.practiceHand, pastSteps);
+    if (this.waterfall) this.waterfall.setTargetNote(currentStep, upcoming, this.practiceHand);
 
     // En el teclado resaltamos SOLO las teclas de la mano seleccionada (con dedo/color)
     this.keyboard.setTargetKeys(requiredNotes);
@@ -423,14 +462,22 @@ export class GameEngine {
 
         if (progress >= 1) {
           this.currentNoteIndex++;
+          if (this.loopStart !== null && this.loopEnd !== null && this.currentNoteIndex > this.loopEnd) {
+            this.currentNoteIndex = this.loopStart;
+          }
           if (!song || !song.notes || this.currentNoteIndex >= song.notes.length) {
             this._handleSongCompleted();
             return;
           }
           this._updateLearnTarget();
           this._notifyState();
-        } else if (this.staff && this.staff.setBeatProgress) {
-          this.staff.setBeatProgress(progress);
+        } else {
+          if (this.staff && this.staff.setBeatProgress) {
+            this.staff.setBeatProgress(progress);
+          }
+          if (this.waterfall && this.waterfall.setBeatProgress) {
+            this.waterfall.setBeatProgress(progress);
+          }
         }
       }
 
@@ -538,6 +585,7 @@ export class GameEngine {
       this.learnMetronomeAutoStarted = false;
     }
     this.staff.clearTargetNote();
+    if (this.waterfall) this.waterfall.clearTargetNote();
     this.keyboard.clearTargetKeys();
 
     const song = this.songs.getCurrentSong();
@@ -554,9 +602,14 @@ export class GameEngine {
         totalNotes: song && song.notes ? song.notes.length : 0,
         score: this.score,
         streak: this.streak,
+        hits: this.learnHits,
+        mistakes: this.learnMistakes,
+        maxStreak: this.maxStreak,
         accuracy,
         earnedStars: completionStats.earnedStars,
         speedMultiplier: this.speedMultiplier,
+        loopStart: this.loopStart,
+        loopEnd: this.loopEnd,
         countdownValue: null,
         isMetronomePlaying: this.metronome.isPlaying,
         isFinished: true
@@ -632,6 +685,7 @@ export class GameEngine {
     const song = this.songs.getCurrentSong();
     if (!song || !song.notes || this.currentNoteIndex >= song.notes.length) {
       this.staff.clearTargetNote();
+      if (this.waterfall) this.waterfall.clearTargetNote();
       this.keyboard.clearTargetKeys();
       return;
     }
@@ -647,6 +701,7 @@ export class GameEngine {
     const filteredNotes = this._filterNotesByHand(stepNotes, this.practiceHand);
 
     this.staff.setTargetNote(currentStep, upcoming, this.practiceHand, pastSteps);
+    if (this.waterfall) this.waterfall.setTargetNote(currentStep, upcoming, this.practiceHand);
     this.keyboard.setTargetKeys(filteredNotes);
   }
 
@@ -681,8 +736,9 @@ export class GameEngine {
     // Filtro estricto de notas por mano
     const filteredNotes = this._filterNotesByHand(stepNotes, this.practiceHand);
 
-    // 1. Mostrar en pentagrama (notas pasadas deslizándose a la izquierda, actual y próximas)
+    // 1. Mostrar en pentagrama y cascada
     this.staff.setTargetNote(currentStep, upcoming, this.practiceHand, pastSteps);
+    if (this.waterfall) this.waterfall.setTargetNote(currentStep, upcoming, this.practiceHand);
 
     // 2. Resaltar en el teclado SOLO las teclas de la mano seleccionada
     this.keyboard.setTargetKeys(filteredNotes);
@@ -696,7 +752,7 @@ export class GameEngine {
       }
     });
 
-    const msPerBeat = 60000 / (song.bpm || 100);
+    const msPerBeat = 60000 / (this.metronome.bpm || song.bpm || 100);
     const stepDurationMs = Math.max(160, (currentStep.duration || 1) * msPerBeat);
     const releaseTimeMs = Math.min(stepDurationMs * 0.85, stepDurationMs - 35);
 
@@ -709,6 +765,9 @@ export class GameEngine {
     }, releaseTimeMs);
 
     this.currentNoteIndex++;
+    if (this.loopStart !== null && this.loopEnd !== null && this.currentNoteIndex > this.loopEnd) {
+      this.currentNoteIndex = this.loopStart;
+    }
     this._notifyState();
 
     this.demoTimeoutId = setTimeout(() => {
@@ -724,6 +783,7 @@ export class GameEngine {
         this.demoTimeoutId = null;
       }
       this.staff.clearTargetNote();
+      if (this.waterfall) this.waterfall.clearTargetNote();
       this.keyboard.clearTargetKeys();
     }
   }
@@ -819,6 +879,7 @@ export class GameEngine {
   _updateLessonTarget(step) {
     if (!step) {
       this.staff.clearTargetNote();
+      if (this.waterfall) this.waterfall.clearTargetNote();
       this.keyboard.clearTargetKeys();
       return;
     }
@@ -893,6 +954,8 @@ export class GameEngine {
         isPlayingDemo: this.isPlayingDemo,
         isMetronomePlaying: this.metronome.isPlaying,
         speedMultiplier: this.speedMultiplier,
+        loopStart: this.loopStart,
+        loopEnd: this.loopEnd,
         countdownValue: this.countdownValue,
         isFinished: song && song.notes && this.currentNoteIndex >= song.notes.length,
         // Datos de lección pedagógica

@@ -33,10 +33,10 @@
     <!-- Barra Superior / HUD -->
     <header class="app-header">
       <div class="header-left">
-        <div class="app-title">
+        <button id="btnAppRefresh" class="app-title app-refresh-btn" title="Tocar para actualizar y recargar la app">
           <span>🎹</span>
           <span class="piano-badge">Piano</span>
-        </div>
+        </button>
 
         <!-- Selector de Canción -->
         <button id="btnSelectSong" class="btn-pill song-selector-btn" title="Elegir o cargar canción">
@@ -54,6 +54,11 @@
         <!-- Botón Rebobinar compás / ir hacia atrás -->
         <button id="btnRewind" class="btn-pill btn-rewind" title="Rebobinar compás / ir hacia atrás (⏮️)">
           ⏮️ <span class="rewind-label">Atrás</span>
+        </button>
+
+        <!-- Bucle de práctica A-B -->
+        <button id="btnLoopAB" class="btn-pill btn-loop-ab" title="Repetir tramo en bucle (1er clic: inicio A, 2º clic: fin B, 3er clic: desactivar)">
+          🔁 <span id="loopABLabel">A-B</span>
         </button>
 
         <!-- Selector de Manos para Aprender (Ambas / Derecha / Izquierda) -->
@@ -122,6 +127,16 @@
           <button class="speed-btn active" data-speed="1">100%</button>
         </div>
 
+        <!-- Selector de Vista: Pentagrama / Cascada Synthesia -->
+        <button id="btnViewToggle" class="btn-pill" title="Alternar entre Pentagrama y Notas cayendo">
+          🌊 <span id="viewToggleLabel">Cascada</span>
+        </button>
+
+        <!-- Selector de Sonido / Instrumento -->
+        <button id="btnInstrument" class="btn-pill" title="Cambiar sonido del instrumento">
+          <span id="instrumentLabel">🎹 Piano</span>
+        </button>
+
         <!-- Pedal Sustain -->
         <button id="btnSustain" class="btn-pill btn-sustain" title="Pedal de resonancia (Sustain)">
           Pedal
@@ -162,9 +177,10 @@
       </div>
     </header>
 
-    <!-- Área del Pentagrama SVG -->
+    <!-- Área del Pentagrama SVG / Cascada Synthesia -->
     <main class="staff-area">
       <div id="staffContainer" class="staff-container"></div>
+      <div id="waterfallContainer" class="waterfall-container hidden"></div>
       <div id="countdownOverlay" class="countdown-overlay hidden">
         <span id="countdownNumber" class="countdown-number">1</span>
       </div>
@@ -349,15 +365,20 @@
         <div id="celebrationStars" class="stars-row">⭐⭐⭐</div>
         <p style="color: var(--text-muted); margin-bottom: 16px;">Has completado <strong id="completedSongTitle" style="color: var(--text-main);"></strong></p>
         
-        <div style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); padding: 12px; margin-bottom: 20px; display: flex; justify-content: space-around; gap: 12px;">
+        <div style="background: rgba(255, 255, 255, 0.05); border-radius: var(--radius-md); padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-around; gap: 12px;">
           <div>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">Puntuación</div>
-            <div id="finalScore" style="font-size: 1.9rem; font-weight: 800; color: var(--accent-cyan);">0</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Puntuación</div>
+            <div id="finalScore" style="font-size: 1.8rem; font-weight: 800; color: var(--accent-cyan);">0</div>
           </div>
           <div>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">Precisión</div>
-            <div id="finalAccuracy" style="font-size: 1.9rem; font-weight: 800; color: #22c55e;">100%</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Precisión</div>
+            <div id="finalAccuracy" style="font-size: 1.8rem; font-weight: 800; color: #22c55e;">100%</div>
           </div>
+        </div>
+        <div id="finalSummaryRow" style="display: flex; justify-content: space-around; gap: 8px; margin-bottom: 18px; font-size: 0.8rem; color: var(--text-muted);">
+          <span>✅ Aciertos: <strong id="finalHits" style="color:#22c55e;">0</strong></span>
+          <span>❌ Errores: <strong id="finalMistakes" style="color:#f43f5e;">0</strong></span>
+          <span>🔥 Racha máx.: <strong id="finalMaxStreak" style="color:var(--accent-gold);">0</strong></span>
         </div>
 
         <div style="display: flex; gap: 10px; justify-content: center;">

@@ -12,6 +12,7 @@ export class AudioEngine {
     this.sustainPedal = false;
     this.activeVoices = new Map(); // key: noteName, value: voiceData
     this.volume = 0.9;
+    this.instrument = 'piano'; // 'piano', 'epiano', 'bells', 'organ', 'synth'
     this.isInitialized = false;
 
     // Mapa de notas a frecuencias estándar (A4 = 440Hz)
@@ -70,6 +71,76 @@ export class AudioEngine {
     }
   }
 
+  setInstrument(name) {
+    const valid = ['piano', 'epiano', 'bells', 'organ', 'synth'];
+    if (valid.includes(name)) {
+      this.instrument = name;
+    }
+    return this.instrument;
+  }
+
+  _getInstrumentPreset() {
+    switch (this.instrument) {
+      case 'epiano':
+        return {
+          attack: 0.006,
+          hammer: false,
+          harmonics: [
+            { mult: 1.0, gain: 0.72, decay: 2.8, type: 'sine' },
+            { mult: 2.0, gain: 0.30, decay: 1.6, type: 'sine' },
+            { mult: 3.0, gain: 0.14, decay: 0.9, type: 'triangle' },
+            { mult: 7.0, gain: 0.08, decay: 0.22, type: 'sine' }
+          ]
+        };
+      case 'bells':
+        return {
+          attack: 0.003,
+          hammer: false,
+          harmonics: [
+            { mult: 1.0, gain: 0.65, decay: 3.2, type: 'sine' },
+            { mult: 2.0, gain: 0.32, decay: 2.2, type: 'sine' },
+            { mult: 2.756, gain: 0.18, decay: 1.5, type: 'sine' },
+            { mult: 5.404, gain: 0.10, decay: 0.8, type: 'sine' }
+          ]
+        };
+      case 'organ':
+        return {
+          attack: 0.015,
+          hammer: false,
+          harmonics: [
+            { mult: 0.5, gain: 0.25, decay: 6.0, type: 'sine' },
+            { mult: 1.0, gain: 0.55, decay: 6.0, type: 'triangle' },
+            { mult: 2.0, gain: 0.35, decay: 6.0, type: 'sine' },
+            { mult: 3.0, gain: 0.20, decay: 6.0, type: 'sine' },
+            { mult: 4.0, gain: 0.12, decay: 6.0, type: 'sine' }
+          ]
+        };
+      case 'synth':
+        return {
+          attack: 0.025,
+          hammer: false,
+          harmonics: [
+            { mult: 1.0, gain: 0.50, decay: 2.4, type: 'sawtooth', detune: -6 },
+            { mult: 1.0, gain: 0.50, decay: 2.4, type: 'triangle', detune: 6 },
+            { mult: 2.0, gain: 0.18, decay: 1.8, type: 'sine' }
+          ]
+        };
+      case 'piano':
+      default:
+        return {
+          attack: 0.008,
+          hammer: true,
+          harmonics: [
+            { mult: 1.0,  gain: 0.70, decay: 2.6, type: 'triangle' },
+            { mult: 2.0,  gain: 0.40, decay: 2.0, type: 'sine' },
+            { mult: 3.01, gain: 0.20, decay: 1.5, type: 'sine' },
+            { mult: 4.02, gain: 0.12, decay: 1.1, type: 'sine' },
+            { mult: 5.04, gain: 0.06, decay: 0.7, type: 'sine' }
+          ]
+        };
+    }
+  }
+
   setSustain(enabled) {
     this.sustainPedal = enabled;
     if (!enabled) {
@@ -116,14 +187,9 @@ export class AudioEngine {
 
     const velGain = Math.max(0.3, Math.min(1.0, Math.pow(velocity, 1.2)));
 
-    // 1. Armónicos del piano acústico (fundamental + sobretonos)
-    const harmonics = [
-      { mult: 1.0,  gain: 0.70, decay: 2.6, type: 'triangle' },
-      { mult: 2.0,  gain: 0.40, decay: 2.0, type: 'sine' },
-      { mult: 3.01, gain: 0.20, decay: 1.5, type: 'sine' },
-      { mult: 4.02, gain: 0.12, decay: 1.1, type: 'sine' },
-      { mult: 5.04, gain: 0.06, decay: 0.7, type: 'sine' }
-    ];
+    // 1. Armónicos según el instrumento seleccionado
+    const preset = this._getInstrumentPreset();
+    const harmonics = preset.harmonics;
 
     harmonics.forEach(h => {
       const osc = this.ctx.createOscillator();
@@ -132,14 +198,16 @@ export class AudioEngine {
       osc.type = h.type;
       osc.frequency.setValueAtTime(freq * h.mult, now);
 
-      // Micro-desafinación cálida de cuerdas de piano
-      if (h.mult === 1.0) {
+      // Micro-desafinación cálida
+      if (typeof h.detune === 'number') {
+        osc.detune.setValueAtTime(h.detune, now);
+      } else if (h.mult === 1.0) {
         osc.detune.setValueAtTime((Math.random() - 0.5) * 4, now);
       }
 
-      // Envolvente de ataque ultrarrápido y decaimiento natural
+      // Envolvente de ataque y decaimiento natural
       hGain.gain.setValueAtTime(0.0001, now);
-      hGain.gain.linearRampToValueAtTime(h.gain * velGain, now + 0.008);
+      hGain.gain.linearRampToValueAtTime(h.gain * velGain, now + preset.attack);
       hGain.gain.exponentialRampToValueAtTime(0.0001, now + h.decay);
 
       osc.connect(hGain);
@@ -150,8 +218,10 @@ export class AudioEngine {
       voiceGains.push(hGain);
     });
 
-    // 2. Golpe de martillo (Hammer strike percusivo)
-    this._playHammerStrike(freq, velGain, voiceGain, now);
+    // 2. Golpe de martillo (solo piano acústico)
+    if (preset.hammer) {
+      this._playHammerStrike(freq, velGain, voiceGain, now);
+    }
 
     // Conectar voz al compresor maestro
     voiceGain.connect(this.compressor);

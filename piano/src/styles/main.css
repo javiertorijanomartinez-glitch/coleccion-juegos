@@ -2135,6 +2135,54 @@ html, body {
   background: rgba(251, 191, 36, 0.14);
 }
 
+/* ==========================================================================
+   OLEADA 2: CASCADA SYNTHESIA, BUCLE A-B Y RECARGA PWA
+   ========================================================================== */
+
+.app-refresh-btn {
+  background: transparent;
+  border: none;
+  padding: 2px 4px;
+  cursor: pointer;
+  border-radius: var(--radius-md);
+}
+
+.app-refresh-btn:active {
+  transform: scale(0.92);
+}
+
+.waterfall-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.waterfall-container.hidden,
+.staff-container.hidden {
+  display: none;
+}
+
+.waterfall-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.btn-loop-ab.loop-pending {
+  border-color: var(--accent-gold);
+  color: var(--accent-gold);
+  background: rgba(251, 191, 36, 0.15);
+}
+
+.btn-loop-ab.loop-active {
+  border-color: #22c55e;
+  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.22);
+}
+
+
 
 
 

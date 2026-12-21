@@ -210,9 +210,11 @@ export class RunnerGame {
     }
   }
 
-  handleNoteDown(noteName) {
+  handleNoteDown(noteName, options = {}) {
     if (!this.isRunning || this.status !== 'playing') return;
-    this.audio.playNote(noteName, 0.9);
+    if (!options.silentAudio) {
+      this.audio.playNote(noteName, options.velocity || 0.9);
+    }
 
     const now = Date.now();
     const lastHit = this.recentlyHitNotes.get(noteName) || 0;

@@ -197,9 +197,11 @@ export class SimonGame {
     this.timeouts.push(tDone);
   }
 
-  handleNoteDown(noteName) {
+  handleNoteDown(noteName, options = {}) {
     if (!this.isRunning || this.isPlayingSequence) return;
-    this.audio.playNote(noteName, 0.9);
+    if (!options.silentAudio) {
+      this.audio.playNote(noteName, options.velocity || 0.9);
+    }
 
     const expected = this.sequence[this.playerIndex];
     if (noteName === expected) {

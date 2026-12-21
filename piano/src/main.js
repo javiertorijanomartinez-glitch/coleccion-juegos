@@ -19,6 +19,7 @@ import { LessonValidator } from './lessons/LessonValidator.js';
 import { InvadersGame } from './games/InvadersGame.js';
 import { RunnerGame } from './games/RunnerGame.js';
 import { SimonGame } from './games/SimonGame.js';
+import { BlitzGame } from './games/BlitzGame.js';
 
 // Registro inmediato del Service Worker con auto-actualización segura en PWA móvil/tablet
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -77,28 +78,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // 2. Inicializar teclado de piano con callbacks hacia el Game Engine o Minijuegos activos
   let gameEngine = null;
-  let activeMiniGame = null; // null | 'invaders' | 'runner' | 'simon'
+  let activeMiniGame = null; // null | 'invaders' | 'runner' | 'simon' | 'blitz'
   let invadersGame = null;
   let runnerGame = null;
   let simonGame = null;
+  let blitzGame = null;
   let exitMiniGames = () => {};
 
-  const handleNoteDown = (noteName) => {
+  const handleNoteDown = (noteName, options = {}) => {
     unlockAudio();
+    const vel = typeof options.velocity === 'number' ? options.velocity : 0.9;
     if (activeMiniGame === 'invaders' && invadersGame) {
-      invadersGame.handleNoteDown(noteName);
+      invadersGame.handleNoteDown(noteName, options);
       return;
     }
     if (activeMiniGame === 'runner' && runnerGame) {
-      runnerGame.handleNoteDown(noteName);
+      runnerGame.handleNoteDown(noteName, options);
       return;
     }
     if (activeMiniGame === 'simon' && simonGame) {
-      simonGame.handleNoteDown(noteName);
+      simonGame.handleNoteDown(noteName, options);
+      return;
+    }
+    if (activeMiniGame === 'blitz' && blitzGame) {
+      blitzGame.handleNoteDown(noteName, options);
       return;
     }
     if (gameEngine) {
-      gameEngine.handleNoteDown(noteName);
+      gameEngine.handleNoteDown(noteName, vel, options);
     }
     if (typeof updateRecordHudUI === 'function' && songManager.isRecording) {
       updateRecordHudUI();
@@ -116,6 +123,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (activeMiniGame === 'simon' && simonGame) {
       simonGame.handleNoteUp(noteName);
+      return;
+    }
+    if (activeMiniGame === 'blitz' && blitzGame) {
+      blitzGame.handleNoteUp(noteName);
       return;
     }
     if (gameEngine) {
@@ -254,6 +265,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const invadersContainer = document.getElementById('invadersContainer');
   const runnerContainer = document.getElementById('runnerContainer');
   const simonContainer = document.getElementById('simonContainer');
+  const blitzContainer = document.getElementById('blitzContainer');
   const btnStartInvadersRelax = document.getElementById('btnStartInvadersRelax');
   const btnStartInvadersArcade = document.getElementById('btnStartInvadersArcade');
   const hubRunnerTrackSelect = document.getElementById('hubRunnerTrackSelect');
@@ -261,6 +273,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnStartRunnerArcade = document.getElementById('btnStartRunnerArcade');
   const btnStartSimonEasy = document.getElementById('btnStartSimonEasy');
   const btnStartSimonPro = document.getElementById('btnStartSimonPro');
+  const btnStartBlitzTreble = document.getElementById('btnStartBlitzTreble');
+  const btnStartBlitzBass = document.getElementById('btnStartBlitzBass');
+  const btnStartBlitzBoth = document.getElementById('btnStartBlitzBoth');
 
   // 5. Conectar Metrónomo con la UI (Flash de beats)
   const updateBeatDots = (beatsCount) => {
@@ -772,17 +787,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   midiManager.onNoteDown = (noteName, velocity) => {
-    unlockAudio();
-    gameEngine.handleNoteDown(noteName, velocity);
     pianoKeyboard.pressVisualKey(noteName);
-    if (typeof updateRecordHudUI === 'function' && songManager.isRecording) {
-      updateRecordHudUI();
-    }
+    handleNoteDown(noteName, { velocity });
   };
 
   midiManager.onNoteUp = (noteName) => {
-    gameEngine.handleNoteUp(noteName);
     pianoKeyboard.releaseVisualKey(noteName);
+    handleNoteUp(noteName);
   };
 
   midiManager.onSustain = (isPressed) => {
@@ -1017,15 +1028,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Oleada 3: Detector de notas por Micrófono (Piano acústico)
+  // Oleada 3: Detector de notas por Micrófono (Piano acústico -> funciona en todos los modos y juegos)
   const micDetector = new MicPitchDetector();
   micDetector.onNoteOn = (noteName) => {
     if (pianoKeyboard) pianoKeyboard.pressVisualKey(noteName);
-    gameEngine.handleNoteDown(noteName, 0.85, { silentAudio: true });
+    handleNoteDown(noteName, { velocity: 0.85, silentAudio: true });
   };
   micDetector.onNoteOff = (noteName) => {
     if (pianoKeyboard) pianoKeyboard.releaseVisualKey(noteName);
-    gameEngine.handleNoteUp(noteName);
+    handleNoteUp(noteName);
   };
   micDetector.onPitchUpdate = (noteName) => {
     if (!micButtonLabel) return;
@@ -1142,15 +1153,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  // Gestión de Minijuegos (Piano Invaders, Piano Runner y Simón Musical)
+  // Gestión de Minijuegos (Piano Invaders, Piano Runner, Simón Musical y Blitz de Lectura)
   exitMiniGames = () => {
     if (invadersGame) invadersGame.stop();
     if (runnerGame) runnerGame.stop();
     if (simonGame) simonGame.stop();
+    if (blitzGame) blitzGame.stop();
     activeMiniGame = null;
     if (invadersContainer) invadersContainer.classList.add('hidden');
     if (runnerContainer) runnerContainer.classList.add('hidden');
     if (simonContainer) simonContainer.classList.add('hidden');
+    if (blitzContainer) blitzContainer.classList.add('hidden');
     staffContainer.classList.toggle('hidden', isWaterfallView);
     if (waterfallVisualizer) waterfallVisualizer.setVisible(isWaterfallView);
   };
@@ -1183,17 +1196,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  const launchInvaders = (mode) => {
-    unlockAudio();
+  if (blitzContainer) {
+    blitzGame = new BlitzGame({
+      container: blitzContainer,
+      pianoKeyboard,
+      audioEngine,
+      onExit: exitMiniGames
+    });
+  }
+
+  const _hideAllGamePanels = () => {
     if (gamesHubModal) gamesHubModal.classList.remove('active');
     gameEngine.setMode('free');
+    if (invadersGame) invadersGame.stop();
     if (runnerGame) runnerGame.stop();
-    if (runnerContainer) runnerContainer.classList.add('hidden');
     if (simonGame) simonGame.stop();
+    if (blitzGame) blitzGame.stop();
+    if (invadersContainer) invadersContainer.classList.add('hidden');
+    if (runnerContainer) runnerContainer.classList.add('hidden');
     if (simonContainer) simonContainer.classList.add('hidden');
+    if (blitzContainer) blitzContainer.classList.add('hidden');
     staffContainer.classList.add('hidden');
     if (waterfallVisualizer) waterfallVisualizer.setVisible(false);
+  };
 
+  const launchInvaders = (mode) => {
+    unlockAudio();
+    _hideAllGamePanels();
     const song = songManager.getCurrentSong();
     gameEngine.setSong(song.id);
     applySongToUI(song);
@@ -1206,15 +1235,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const launchRunner = (mode) => {
     unlockAudio();
-    if (gamesHubModal) gamesHubModal.classList.remove('active');
-    gameEngine.setMode('free');
-    if (invadersGame) invadersGame.stop();
-    if (invadersContainer) invadersContainer.classList.add('hidden');
-    if (simonGame) simonGame.stop();
-    if (simonContainer) simonContainer.classList.add('hidden');
-    staffContainer.classList.add('hidden');
-    if (waterfallVisualizer) waterfallVisualizer.setVisible(false);
-
+    _hideAllGamePanels();
     const trackId = hubRunnerTrackSelect ? hubRunnerTrackSelect.value : 'mountain_king';
     activeMiniGame = 'runner';
     runnerContainer.classList.remove('hidden');
@@ -1224,18 +1245,19 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const launchSimon = (difficulty) => {
     unlockAudio();
-    if (gamesHubModal) gamesHubModal.classList.remove('active');
-    gameEngine.setMode('free');
-    if (invadersGame) invadersGame.stop();
-    if (invadersContainer) invadersContainer.classList.add('hidden');
-    if (runnerGame) runnerGame.stop();
-    if (runnerContainer) runnerContainer.classList.add('hidden');
-    staffContainer.classList.add('hidden');
-    if (waterfallVisualizer) waterfallVisualizer.setVisible(false);
-
+    _hideAllGamePanels();
     activeMiniGame = 'simon';
     simonContainer.classList.remove('hidden');
     simonGame.start(difficulty);
+  };
+
+  const launchBlitz = (clefMode) => {
+    unlockAudio();
+    _hideAllGamePanels();
+    activeMiniGame = 'blitz';
+    blitzContainer.classList.remove('hidden');
+    blitzGame.setNotation(notationModes[notationIndex].type);
+    blitzGame.start(clefMode, false);
   };
 
   if (btnStartInvadersRelax) btnStartInvadersRelax.addEventListener('click', () => launchInvaders('relax'));
@@ -1244,6 +1266,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (btnStartRunnerArcade) btnStartRunnerArcade.addEventListener('click', () => launchRunner('arcade'));
   if (btnStartSimonEasy) btnStartSimonEasy.addEventListener('click', () => launchSimon('easy'));
   if (btnStartSimonPro) btnStartSimonPro.addEventListener('click', () => launchSimon('pro'));
+  if (btnStartBlitzTreble) btnStartBlitzTreble.addEventListener('click', () => launchBlitz('treble'));
+  if (btnStartBlitzBass) btnStartBlitzBass.addEventListener('click', () => launchBlitz('bass'));
+  if (btnStartBlitzBoth) btnStartBlitzBoth.addEventListener('click', () => launchBlitz('both'));
 
   // Selector rápido de velocidad (50% / 75% / 100%)
   if (speedSelectorGroup) {

@@ -181,10 +181,12 @@ export class InvadersGame {
     if (this.keyboard) this.keyboard.clearTargetKeys();
   }
 
-  handleNoteDown(noteName) {
+  handleNoteDown(noteName, options = {}) {
     if (!this.isRunning || this.status !== 'playing') return;
 
-    this.audio.playNote(noteName, 0.9);
+    if (!options.silentAudio) {
+      this.audio.playNote(noteName, options.velocity || 0.9);
+    }
     const current = this.invaders[this.activeIndex];
     if (!current || !current.alive) return;
 

@@ -281,6 +281,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       completedSongTitle.textContent = currentSong ? currentSong.title : '';
       finalScore.textContent = score;
       celebrationModal.classList.add('active');
+    } else {
+      celebrationModal.classList.remove('active');
     }
   };
 

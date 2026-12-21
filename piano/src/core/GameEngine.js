@@ -33,6 +33,7 @@ export class GameEngine {
     this.learnStepStartTime = 0;
     this.learnStepDurationMs = 500;
     this.learnAnimFrameId = null;
+    this.learnFinishTimeoutId = null;
     this.learnMetronomeAutoStarted = false;
 
     // Estado de reproducción automática (Demo)
@@ -278,12 +279,9 @@ export class GameEngine {
 
           // Limpiar resaltado del paso ya acertado y pre-iluminar suavemente el siguiente
           if (this.currentNoteIndex + 1 >= song.notes.length) {
-            setTimeout(() => {
-              if (this.mode === 'learn' && this.currentNoteIndex + 1 >= song.notes.length) {
-                this.currentNoteIndex++;
-                this._handleSongCompleted();
-              }
-            }, Math.min(this.learnStepDurationMs, 450));
+            // Limitar la duración final para mostrar la celebración sin esperas largas
+            this.learnStepDurationMs = Math.min(this.learnStepDurationMs, 450);
+            this.keyboard.clearTargetKeys();
           } else {
             const nextRequired = this._getRequiredNotesForStep(song.notes[this.currentNoteIndex + 1]);
             this.keyboard.setTargetKeys(nextRequired);
@@ -330,6 +328,15 @@ export class GameEngine {
       this.staff.clearTargetNote();
       this.keyboard.clearTargetKeys();
       return;
+    }
+
+    // Si estamos al inicio de la canción y la mano elegida no tiene ninguna nota en toda la canción,
+    // volver automáticamente a 'both' para evitar saltar la canción entera y darla por completada
+    if (this.currentNoteIndex === 0 && (this.practiceHand === 'left' || this.practiceHand === 'right')) {
+      const hasAnyNoteForHand = song.notes.some(step => this._getRequiredNotesForStep(step).length > 0);
+      if (!hasAnyNoteForHand) {
+        this.practiceHand = 'both';
+      }
     }
 
     const currentStep = song.notes[this.currentNoteIndex];
@@ -393,6 +400,10 @@ export class GameEngine {
     if (this.learnAnimFrameId) {
       cancelAnimationFrame(this.learnAnimFrameId);
       this.learnAnimFrameId = null;
+    }
+    if (this.learnFinishTimeoutId) {
+      clearTimeout(this.learnFinishTimeoutId);
+      this.learnFinishTimeoutId = null;
     }
     this.learnStepCompleted = false;
   }
@@ -593,11 +604,25 @@ export class GameEngine {
   }
 
   restart() {
+    this.stopDemo();
+    this._stopLearnTempoLoop();
     this.currentNoteIndex = 0;
     this.score = 0;
     this.streak = 0;
+    this.recentlyHitNotes.clear();
+
     if (this.mode === 'learn') {
+      const song = this.songs.getCurrentSong();
+      if (song) {
+        this.metronome.setBpm(song.bpm || 100);
+        this.metronome.setTimeSignature(song.timeSignature || 4);
+      }
+      if (!this.metronome.isPlaying) {
+        this.metronome.start();
+        this.learnMetronomeAutoStarted = true;
+      }
       this._updateLearnTarget();
+      this._startLearnTempoLoop();
     } else if (this.mode === 'demo') {
       this.startDemo();
     }

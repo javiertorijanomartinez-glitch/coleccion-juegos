@@ -30,7 +30,7 @@
       <button id="btnDismissRotate" class="btn-dismiss-rotate">Continuar de todos modos</button>
     </div>
 
-    <!-- Barra Superior / HUD -->
+    <!-- Barra Superior / HUD (Limpia y organizada) -->
     <header class="app-header">
       <div class="header-left">
         <button id="btnAppRefresh" class="app-title app-refresh-btn" title="Tocar para actualizar y recargar la app">
@@ -43,40 +43,29 @@
           <span id="currentSongTitle">Estrellita dónde estás</span> ▾
         </button>
 
-        <!-- Selector de Modo -->
+        <!-- Selector de Modo principal -->
         <div class="mode-group">
           <button class="mode-btn active" data-mode="free" id="btnModeFree">Libre</button>
           <button class="mode-btn" data-mode="learn" id="btnModeLearn">Guiado</button>
           <button class="mode-btn" data-mode="demo" id="btnModeDemo">Escuchar</button>
-          <button class="mode-btn" data-mode="lesson" id="btnModeLesson">🎓 Lecciones</button>
         </div>
 
-        <!-- Botón Rebobinar compás / ir hacia atrás -->
-        <button id="btnRewind" class="btn-pill btn-rewind" title="Rebobinar compás / ir hacia atrás (⏮️)">
-          ⏮️ <span class="rewind-label">Atrás</span>
+        <!-- Hub de Juegos, Lecciones y Calentamiento -->
+        <button id="btnOpenGamesHub" class="btn-pill btn-games-hub" title="Juegos musicales, Lecciones y Calentamiento">
+          🎮 <span>Juegos</span>
         </button>
 
-        <!-- Bucle de práctica A-B -->
-        <button id="btnLoopAB" class="btn-pill btn-loop-ab" title="Repetir tramo en bucle (1er clic: inicio A, 2º clic: fin B, 3er clic: desactivar)">
-          🔁 <span id="loopABLabel">A-B</span>
+        <!-- Botón Rebobinar compás -->
+        <button id="btnRewind" class="btn-pill btn-rewind" title="Rebobinar 4 notas">
+          ⏮️
         </button>
 
-        <!-- Calentamiento diario de 1 minuto -->
-        <button id="btnWarmup" class="btn-pill" title="Ejercicios diarios de calentamiento (escalas, acordes, Hanon)">
-          🏋️ <span>Calentar</span>
-        </button>
-
-        <!-- Selector de Manos para Aprender (Ambas / Derecha / Izquierda) -->
+        <!-- Selector de Manos (Ambas / Der / Izq) -->
         <div id="handSelectorGroup" class="hand-group" title="Seleccionar mano para aprender">
-          <button class="hand-btn active" data-hand="both" id="btnHandBoth" title="Ambas manos simultáneas">🤚✋ Ambas</button>
-          <button class="hand-btn" data-hand="right" id="btnHandRight" title="Solo Mano Derecha (Clave de Sol)">🤚 Der</button>
-          <button class="hand-btn" data-hand="left" id="btnHandLeft" title="Solo Mano Izquierda (Clave de Fa)">✋ Izq</button>
+          <button class="hand-btn active" data-hand="both" id="btnHandBoth" title="Ambas manos">🤚✋</button>
+          <button class="hand-btn" data-hand="right" id="btnHandRight" title="Solo Derecha">🤚</button>
+          <button class="hand-btn" data-hand="left" id="btnHandLeft" title="Solo Izquierda">✋</button>
         </div>
-
-        <!-- Botón Rápido de Grabación -->
-        <button id="btnQuickRecord" class="btn-pill btn-quick-record" title="Grabar melodía">
-          🔴 <span class="quick-rec-text">Grabar</span>
-        </button>
       </div>
 
       <!-- Marcador central para Modo Guiado, Lecciones y Grabación -->
@@ -99,9 +88,9 @@
         </div>
 
         <div id="gameStatsOverlay" class="stat-chip hidden">
-          <span>Puntos: <strong id="statScore" class="stat-score">0</strong></span>
+          <span>Pts: <strong id="statScore" class="stat-score">0</strong></span>
           <span>•</span>
-          <span>Racha: <strong id="statStreak" class="stat-streak">0</strong> 🔥</span>
+          <span><strong id="statStreak" class="stat-streak">0</strong> 🔥</span>
         </div>
 
         <!-- HUD de Grabación Activa sobre el Piano -->
@@ -118,67 +107,21 @@
         </div>
       </div>
 
-      <!-- Controles de Audio y Teclado a la derecha -->
+      <!-- Controles esenciales a la derecha -->
       <div class="header-right">
-        <!-- Metrónomo -->
-        <button id="btnMetronome" class="btn-pill btn-metronome" title="Metrónomo">
-          ⏱️ <span id="metronomeBpmLabel">100 BPM</span>
+        <!-- Ritmo: Metrónomo + Batería + Velocidad -->
+        <button id="btnMetronome" class="btn-pill btn-metronome" title="Metrónomo, Ritmos de batería y Velocidad">
+          🥁 <span id="metronomeBpmLabel">100 BPM</span>
         </button>
 
-        <!-- Velocidad rápida (50% / 75% / 100%) -->
-        <div id="speedSelectorGroup" class="speed-group" title="Velocidad de práctica">
-          <button class="speed-btn" data-speed="0.5">50%</button>
-          <button class="speed-btn" data-speed="0.75">75%</button>
-          <button class="speed-btn active" data-speed="1">100%</button>
-        </div>
-
-        <!-- Selector de Vista: Pentagrama / Cascada Synthesia -->
+        <!-- Vista Pentagrama / Cascada -->
         <button id="btnViewToggle" class="btn-pill" title="Alternar entre Pentagrama y Notas cayendo">
           🌊 <span id="viewToggleLabel">Cascada</span>
         </button>
 
-        <!-- Selector de Sonido / Instrumento -->
-        <button id="btnInstrument" class="btn-pill" title="Cambiar sonido del instrumento">
-          <span id="instrumentLabel">🎹 Piano</span>
-        </button>
-
-        <!-- Pedal Sustain -->
-        <button id="btnSustain" class="btn-pill btn-sustain" title="Pedal de resonancia (Sustain)">
-          Pedal
-        </button>
-
-        <!-- Entrada MIDI Externa -->
-        <button id="btnMidi" class="btn-pill btn-midi" title="Conectar teclado o piano MIDI externo">
-          <span id="midiStatusDot" class="midi-status-dot"></span>
-          <span id="midiButtonLabel">MIDI</span>
-        </button>
-
-        <!-- Reconocimiento por Micrófono (Piano acústico) -->
-        <button id="btnMic" class="btn-pill btn-mic" title="Escuchar piano real por micrófono (sin cables)">
-          <span id="micStatusDot" class="mic-status-dot"></span>
-          <span id="micButtonLabel">🎤 Mic</span>
-        </button>
-
-        <!-- Desplazar Octava -->
-        <div class="btn-pill" style="padding: 0 4px; gap: 2px;">
-          <button id="btnOctDown" class="btn-icon" style="width: 24px; height: 24px; border:none;" title="Bajar octava">-</button>
-          <span id="currentOctLabel" style="font-size: 0.75rem; font-weight:700; color:var(--accent-cyan);">C4-C6</span>
-          <button id="btnOctUp" class="btn-icon" style="width: 24px; height: 24px; border:none;" title="Subir octava">+</button>
-        </div>
-
-        <!-- Botón 88 Teclas / Piano Completo -->
-        <button id="btn88Keys" class="btn-pill" title="Alternar teclado de 88 teclas completas o adaptable">
-          🎹 <span id="keys88Label">88 Teclas</span>
-        </button>
-
-        <!-- Notación (Do-Re-Mi / C-D-E / Off) -->
-        <button id="btnNotation" class="btn-pill" title="Cambiar nombres de notas">
-          <span id="notationLabel">Do Re Mi</span>
-        </button>
-
-        <!-- Cargar Canciones / Grabadora -->
-        <button id="btnSongManager" class="btn-icon" title="Cargar canciones / Grabar">
-          📂
+        <!-- Panel de Herramientas y Ajustes -->
+        <button id="btnOpenSettings" class="btn-pill" title="Sonido, Bucle A-B, Micrófono, MIDI, Grabar y Teclado">
+          ⚙️ <span>Más</span>
         </button>
 
         <!-- Pantalla Completa -->
@@ -188,10 +131,12 @@
       </div>
     </header>
 
-    <!-- Área del Pentagrama SVG / Cascada Synthesia -->
+    <!-- Área del Pentagrama SVG / Cascada Synthesia / Juegos -->
     <main class="staff-area">
       <div id="staffContainer" class="staff-container"></div>
       <div id="waterfallContainer" class="waterfall-container hidden"></div>
+      <div id="invadersContainer" class="invaders-container hidden"></div>
+      <div id="simonContainer" class="simon-container hidden"></div>
       <div id="countdownOverlay" class="countdown-overlay hidden">
         <span id="countdownNumber" class="countdown-number">1</span>
       </div>
@@ -242,6 +187,26 @@
             <button id="btnToggleMetronomePlay" class="btn-pill active" style="flex: 1; height: 38px; background: var(--accent-gold); color: #0f172a; font-weight: 700;">
               ▶ Iniciar
             </button>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 10px;">
+            <span style="font-size: 0.85rem; color: var(--text-muted);">Velocidad:</span>
+            <div id="speedSelectorGroup" class="speed-group" title="Velocidad de práctica">
+              <button class="speed-btn" data-speed="0.5">50%</button>
+              <button class="speed-btn" data-speed="0.75">75%</button>
+              <button class="speed-btn active" data-speed="1">100%</button>
+            </div>
+          </div>
+
+          <div style="border-top: 1px solid var(--border-glass); padding-top: 10px;">
+            <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 6px;">🥁 Ritmo de acompañamiento:</div>
+            <div id="rhythmStyleGroup" class="rhythm-style-group">
+              <button class="rhythm-btn active" data-rhythm="click">⏱️ Clásico</button>
+              <button class="rhythm-btn" data-rhythm="pop">🥁 Pop</button>
+              <button class="rhythm-btn" data-rhythm="waltz">🎻 Vals</button>
+              <button class="rhythm-btn" data-rhythm="christmas">🎄 Cascabeles</button>
+              <button class="rhythm-btn" data-rhythm="electro">⚡ Electro</button>
+            </div>
           </div>
 
           <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 10px;">
@@ -364,6 +329,118 @@
                 ⏹️ Detener y Guardar
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: HUB DE JUEGOS Y PRÁCTICA -->
+    <div id="gamesHubModal" class="modal-overlay">
+      <div class="modal-card" style="max-width: 560px;">
+        <div class="modal-header">
+          <h3>🎮 Juegos y Entrenamiento</h3>
+          <button class="btn-close-modal" data-close="gamesHubModal">&times;</button>
+        </div>
+        <div class="games-hub-grid">
+          <div class="game-hub-card">
+            <div class="game-hub-icon">👾</div>
+            <div class="game-hub-body">
+              <div class="game-hub-title">Piano Invaders</div>
+              <div class="game-hub-desc">Dispara láseres a marcianitos (o regalos en Navidad 🎄) tocando la canción actual.</div>
+              <div class="game-hub-btns">
+                <button id="btnStartInvadersRelax" class="btn-pill" style="background:var(--accent-cyan); color:#0f172a; font-weight:700;">🛡️ Relax (Niños)</button>
+                <button id="btnStartInvadersArcade" class="btn-pill" style="border-color:var(--accent-rose); color:#fda4af; font-weight:700;">❤️ Arcade (3 vidas)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-hub-card">
+            <div class="game-hub-icon">🧠</div>
+            <div class="game-hub-body">
+              <div class="game-hub-title">Simón Musical</div>
+              <div class="game-hub-desc">Escucha una melodía creciente y repítela de memoria para entrenar tu oído.</div>
+              <div class="game-hub-btns">
+                <button id="btnStartSimonEasy" class="btn-pill" style="background:var(--accent-gold); color:#0f172a; font-weight:700;">💡 Con Luces</button>
+                <button id="btnStartSimonPro" class="btn-pill" style="border-color:#a855f7; color:#e9d5ff; font-weight:700;">🎧 Solo Oído</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-hub-card">
+            <div class="game-hub-icon">🎓</div>
+            <div class="game-hub-body">
+              <div class="game-hub-title">Curso de 15 Lecciones</div>
+              <div class="game-hub-desc">Aprende desde cero paso a paso con evaluación por dedo y estrellas.</div>
+              <div class="game-hub-btns">
+                <button id="btnModeLesson" class="btn-pill" data-mode="lesson" style="background:rgba(56,189,248,0.2); border-color:var(--accent-cyan);">Abrir Lecciones</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="game-hub-card">
+            <div class="game-hub-icon">🏋️</div>
+            <div class="game-hub-body">
+              <div class="game-hub-title">Calentamiento (1 min)</div>
+              <div class="game-hub-desc">Escalas, acordes a 2 manos, arpegios y Hanon Nº 1 para soltar los dedos.</div>
+              <div class="game-hub-btns">
+                <button id="btnWarmup" class="btn-pill" style="background:rgba(34,197,94,0.2); border-color:#22c55e;">Elegir Ejercicio</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: HERRAMIENTAS Y AJUSTES (MÁS) -->
+    <div id="settingsModal" class="modal-overlay">
+      <div class="modal-card" style="max-width: 480px;">
+        <div class="modal-header">
+          <h3>⚙️ Herramientas y Ajustes</h3>
+          <button class="btn-close-modal" data-close="settingsModal">&times;</button>
+        </div>
+        <div class="settings-grid">
+          <div class="setting-row">
+            <span class="setting-label">Sonido del instrumento</span>
+            <button id="btnInstrument" class="btn-pill"><span id="instrumentLabel">🎹 Piano</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Bucle de práctica A–B</span>
+            <button id="btnLoopAB" class="btn-pill btn-loop-ab">🔁 <span id="loopABLabel">A-B</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Escuchar piano real (Micrófono)</span>
+            <button id="btnMic" class="btn-pill btn-mic"><span id="micStatusDot" class="mic-status-dot"></span><span id="micButtonLabel">🎤 Mic</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Teclado MIDI por USB / BT</span>
+            <button id="btnMidi" class="btn-pill btn-midi"><span id="midiStatusDot" class="midi-status-dot"></span><span id="midiButtonLabel">MIDI</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Grabar tu melodía</span>
+            <button id="btnQuickRecord" class="btn-pill btn-quick-record">🔴 <span class="quick-rec-text">Grabar</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Pedal Sustain (resonancia)</span>
+            <button id="btnSustain" class="btn-pill btn-sustain">Pedal</button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Octava / Tamaño teclado</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <div class="btn-pill" style="padding: 0 4px; gap: 2px;">
+                <button id="btnOctDown" class="btn-icon" style="width: 24px; height: 24px; border:none;">-</button>
+                <span id="currentOctLabel" style="font-size: 0.75rem; font-weight:700; color:var(--accent-cyan);">C4-C6</span>
+                <button id="btnOctUp" class="btn-icon" style="width: 24px; height: 24px; border:none;">+</button>
+              </div>
+              <button id="btn88Keys" class="btn-pill">🎹 <span id="keys88Label">88 Teclas</span></button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Nombres de notas</span>
+            <button id="btnNotation" class="btn-pill"><span id="notationLabel">Do Re Mi</span></button>
+          </div>
+          <div class="setting-row">
+            <span class="setting-label">Gestor de archivos / Online</span>
+            <button id="btnSongManager" class="btn-pill">📂 Biblioteca / MIDI</button>
           </div>
         </div>
       </div>

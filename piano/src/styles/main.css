@@ -2211,6 +2211,298 @@ html, body {
   50% { transform: scale(1.4); opacity: 0.6; }
 }
 
+/* ==========================================================================
+   HUB DE JUEGOS, PIANO INVADERS, SIMÓN MUSICAL, BATERÍA Y AJUSTES
+   ========================================================================== */
+
+.btn-games-hub {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.25));
+  border-color: rgba(168, 85, 247, 0.55);
+  color: #f3e8ff;
+  font-weight: 700;
+}
+
+.rhythm-style-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rhythm-btn {
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.rhythm-btn.active {
+  background: var(--accent-gold);
+  color: #0f172a;
+  border-color: var(--accent-gold);
+}
+
+.games-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.game-hub-card {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  align-items: flex-start;
+}
+
+.game-hub-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.game-hub-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.game-hub-title {
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.game-hub-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-bottom: 8px;
+}
+
+.game-hub-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-md);
+}
+
+.setting-label {
+  font-size: 0.82rem;
+  color: var(--text-main);
+  font-weight: 500;
+}
+
+/* Contenedor Piano Invaders */
+.invaders-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.invaders-container.hidden,
+.simon-container.hidden {
+  display: none;
+}
+
+.invaders-hud {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  right: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.invaders-hud-left,
+.invaders-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.invaders-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+  background: rgba(15, 23, 42, 0.78);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+.invaders-lives,
+.invaders-stat {
+  font-size: 0.76rem;
+  color: var(--text-main);
+  background: rgba(15, 23, 42, 0.78);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+.invaders-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.invaders-end-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(10, 14, 23, 0.86);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 16px;
+}
+
+.invaders-end-overlay.hidden {
+  display: none;
+}
+
+.invaders-end-title {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--accent-gold);
+}
+
+.invaders-end-stats {
+  font-size: 0.88rem;
+  color: var(--text-main);
+  margin-top: 6px;
+}
+
+/* Contenedor Simón Musical */
+.simon-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 30%, #1e1b4b 0%, #0a0e17 85%);
+  border-radius: 12px;
+  padding: 10px 16px;
+}
+
+.simon-panel {
+  width: 100%;
+  max-width: 740px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.simon-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.simon-title {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.simon-badge {
+  font-size: 0.7rem;
+  background: rgba(168, 85, 247, 0.25);
+  border: 1px solid #a855f7;
+  color: #e9d5ff;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.simon-stats {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: flex;
+  gap: 6px;
+}
+
+.simon-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.simon-status {
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--accent-cyan);
+}
+
+.simon-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.simon-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid var(--border-glass);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  transition: all 0.2s ease;
+}
+
+.simon-dot.playing {
+  background: var(--accent-cyan);
+  border-color: #ffffff;
+  color: #0f172a;
+  transform: scale(1.2);
+}
+
+.simon-dot.done {
+  background: #22c55e;
+  border-color: #bbf7d0;
+  color: #052e16;
+}
+
+
 
 
 

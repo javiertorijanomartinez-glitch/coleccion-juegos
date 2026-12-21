@@ -16,6 +16,8 @@ import { MidiInputManager } from './audio/MidiInputManager.js';
 import { OnlineSongService } from './songs/OnlineSongService.js';
 import { LessonManager } from './lessons/LessonManager.js';
 import { LessonValidator } from './lessons/LessonValidator.js';
+import { InvadersGame } from './games/InvadersGame.js';
+import { SimonGame } from './games/SimonGame.js';
 
 // Registro inmediato del Service Worker con auto-actualización segura en PWA móvil/tablet
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -72,11 +74,22 @@ document.addEventListener('DOMContentLoaded', async () => {
   window.addEventListener('click', unlockAudio, { passive: true });
   window.addEventListener('keydown', unlockAudio, { passive: true });
 
-  // 2. Inicializar teclado de piano con callbacks hacia el Game Engine
+  // 2. Inicializar teclado de piano con callbacks hacia el Game Engine o Minijuegos activos
   let gameEngine = null;
+  let activeMiniGame = null; // null | 'invaders' | 'simon'
+  let invadersGame = null;
+  let simonGame = null;
 
   const handleNoteDown = (noteName) => {
     unlockAudio();
+    if (activeMiniGame === 'invaders' && invadersGame) {
+      invadersGame.handleNoteDown(noteName);
+      return;
+    }
+    if (activeMiniGame === 'simon' && simonGame) {
+      simonGame.handleNoteDown(noteName);
+      return;
+    }
     if (gameEngine) {
       gameEngine.handleNoteDown(noteName);
     }
@@ -86,6 +99,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const handleNoteUp = (noteName) => {
+    if (activeMiniGame === 'invaders' && invadersGame) {
+      invadersGame.handleNoteUp(noteName);
+      return;
+    }
+    if (activeMiniGame === 'simon' && simonGame) {
+      simonGame.handleNoteUp(noteName);
+      return;
+    }
     if (gameEngine) {
       gameEngine.handleNoteUp(noteName);
     }
@@ -214,6 +235,17 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnWarmup = document.getElementById('btnWarmup');
   const warmupModal = document.getElementById('warmupModal');
   const warmupListContainer = document.getElementById('warmupListContainer');
+  const btnOpenGamesHub = document.getElementById('btnOpenGamesHub');
+  const gamesHubModal = document.getElementById('gamesHubModal');
+  const btnOpenSettings = document.getElementById('btnOpenSettings');
+  const settingsModal = document.getElementById('settingsModal');
+  const rhythmStyleGroup = document.getElementById('rhythmStyleGroup');
+  const invadersContainer = document.getElementById('invadersContainer');
+  const simonContainer = document.getElementById('simonContainer');
+  const btnStartInvadersRelax = document.getElementById('btnStartInvadersRelax');
+  const btnStartInvadersArcade = document.getElementById('btnStartInvadersArcade');
+  const btnStartSimonEasy = document.getElementById('btnStartSimonEasy');
+  const btnStartSimonPro = document.getElementById('btnStartSimonPro');
 
   // 5. Conectar Metrónomo con la UI (Flash de beats)
   const updateBeatDots = (beatsCount) => {
@@ -415,6 +447,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!btn) return;
     btn.addEventListener('click', () => {
       unlockAudio();
+      if (typeof exitMiniGames === 'function') exitMiniGames();
+      if (gamesHubModal) gamesHubModal.classList.remove('active');
       if (mode === 'demo' && gameEngine.mode === 'demo') {
         gameEngine.toggleDemoPause();
         return;
@@ -1037,10 +1071,129 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (btnWarmup && warmupModal) {
     btnWarmup.addEventListener('click', () => {
+      if (gamesHubModal) gamesHubModal.classList.remove('active');
       renderWarmupList();
       warmupModal.classList.add('active');
     });
   }
+
+  // Hub de Juegos y Panel de Ajustes (barra superior limpia)
+  if (btnOpenGamesHub && gamesHubModal) {
+    btnOpenGamesHub.addEventListener('click', () => {
+      gamesHubModal.classList.add('active');
+    });
+  }
+
+  if (btnOpenSettings && settingsModal) {
+    btnOpenSettings.addEventListener('click', () => {
+      settingsModal.classList.add('active');
+    });
+  }
+
+  // Cerrar panel de ajustes al abrir sub-modales desde dentro
+  if (btnMidi) {
+    btnMidi.addEventListener('click', () => {
+      if (settingsModal) settingsModal.classList.remove('active');
+    });
+  }
+  if (btnSongManager) {
+    btnSongManager.addEventListener('click', () => {
+      if (settingsModal) settingsModal.classList.remove('active');
+    });
+  }
+  if (btnQuickRecord) {
+    btnQuickRecord.addEventListener('click', () => {
+      if (settingsModal) settingsModal.classList.remove('active');
+    });
+  }
+
+  // Selector de Ritmos de Batería / Cascabeles en el Metrónomo
+  if (rhythmStyleGroup) {
+    rhythmStyleGroup.querySelectorAll('.rhythm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        unlockAudio();
+        const style = btn.dataset.rhythm || 'click';
+        metronome.setRhythmStyle(style);
+        rhythmStyleGroup.querySelectorAll('.rhythm-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (!metronome.isPlaying) {
+          metronome.start();
+          btnToggleMetronomePlay.textContent = '⏸ Detener';
+          btnToggleMetronomePlay.style.background = 'var(--accent-rose)';
+          btnMetronome.classList.add('active');
+        }
+      });
+    });
+  }
+
+  // Gestión de Minijuegos (Piano Invaders y Simón Musical)
+  const exitMiniGames = () => {
+    if (invadersGame) invadersGame.stop();
+    if (simonGame) simonGame.stop();
+    activeMiniGame = null;
+    if (invadersContainer) invadersContainer.classList.add('hidden');
+    if (simonContainer) simonContainer.classList.add('hidden');
+    staffContainer.classList.toggle('hidden', isWaterfallView);
+    if (waterfallVisualizer) waterfallVisualizer.setVisible(isWaterfallView);
+  };
+
+  if (invadersContainer) {
+    invadersGame = new InvadersGame({
+      container: invadersContainer,
+      keyboardContainer: pianoContainer,
+      pianoKeyboard,
+      audioEngine,
+      onExit: exitMiniGames
+    });
+  }
+
+  if (simonContainer) {
+    simonGame = new SimonGame({
+      container: simonContainer,
+      pianoKeyboard,
+      audioEngine,
+      onExit: exitMiniGames
+    });
+  }
+
+  const launchInvaders = (mode) => {
+    unlockAudio();
+    if (gamesHubModal) gamesHubModal.classList.remove('active');
+    gameEngine.setMode('free');
+    if (simonGame) simonGame.stop();
+    if (simonContainer) simonContainer.classList.add('hidden');
+    staffContainer.classList.add('hidden');
+    if (waterfallVisualizer) waterfallVisualizer.setVisible(false);
+
+    const song = songManager.getCurrentSong();
+    // Asegurar rango de teclado acorde a la canción
+    gameEngine.setSong(song.id);
+    applySongToUI(song);
+
+    activeMiniGame = 'invaders';
+    invadersContainer.classList.remove('hidden');
+    invadersGame.setNotation(notationModes[notationIndex].type);
+    invadersGame.start(song, mode);
+  };
+
+  const launchSimon = (difficulty) => {
+    unlockAudio();
+    if (gamesHubModal) gamesHubModal.classList.remove('active');
+    gameEngine.setMode('free');
+    if (invadersGame) invadersGame.stop();
+    if (invadersContainer) invadersContainer.classList.add('hidden');
+    staffContainer.classList.add('hidden');
+    if (waterfallVisualizer) waterfallVisualizer.setVisible(false);
+
+    activeMiniGame = 'simon';
+    simonContainer.classList.remove('hidden');
+    simonGame.start(difficulty);
+  };
+
+  if (btnStartInvadersRelax) btnStartInvadersRelax.addEventListener('click', () => launchInvaders('relax'));
+  if (btnStartInvadersArcade) btnStartInvadersArcade.addEventListener('click', () => launchInvaders('arcade'));
+  if (btnStartSimonEasy) btnStartSimonEasy.addEventListener('click', () => launchSimon('easy'));
+  if (btnStartSimonPro) btnStartSimonPro.addEventListener('click', () => launchSimon('pro'));
 
   // Selector rápido de velocidad (50% / 75% / 100%)
   if (speedSelectorGroup) {

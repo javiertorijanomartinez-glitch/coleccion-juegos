@@ -13,6 +13,7 @@ export class Metronome {
     this.isPlaying = false;
     this.volume = 0.8;
     this.isMuted = false;
+    this.rhythmStyle = 'click'; // 'click', 'pop', 'waltz', 'christmas', 'electro'
 
     // Callbacks para la interfaz gráfica
     this.onTick = null; // function(beatIndex, isAccent, nextTickTime)
@@ -47,6 +48,89 @@ export class Metronome {
   toggleMute() {
     this.isMuted = !this.isMuted;
     return this.isMuted;
+  }
+
+  setRhythmStyle(style) {
+    const valid = ['click', 'pop', 'waltz', 'christmas', 'electro'];
+    if (valid.includes(style)) {
+      this.rhythmStyle = style;
+    }
+    return this.rhythmStyle;
+  }
+
+  _playKick(time, gainMult = 0.8) {
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(145, time);
+    osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(gainMult * this.volume, time + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.16);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(time);
+    osc.stop(time + 0.18);
+  }
+
+  _playSnare(time, gainMult = 0.45) {
+    const bufSize = Math.floor(this.ctx.sampleRate * 0.12);
+    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(1100, time);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(gainMult * this.volume, time);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(time);
+  }
+
+  _playHiHat(time, gainMult = 0.22) {
+    const bufSize = Math.floor(this.ctx.sampleRate * 0.045);
+    const buffer = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.22));
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.setValueAtTime(6500, time);
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(gainMult * this.volume, time);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.045);
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(time);
+  }
+
+  _playSleighBell(time, isAccent = false) {
+    // Cascabeles navideños: ruido agudo brillante + dos tonos metálicos
+    this._playHiHat(time, isAccent ? 0.34 : 0.2);
+    [2600, 3950].forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, time);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.linearRampToValueAtTime((isAccent ? 0.14 : 0.08) * this.volume * (idx === 0 ? 1 : 0.7), time + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.14);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(time);
+      osc.stop(time + 0.15);
+    });
   }
 
   start() {
@@ -125,24 +209,48 @@ export class Metronome {
   _scheduleNote(beatNumber, time) {
     const isAccent = beatNumber === 0;
 
-    // 1. Sonido de click / woodblock
+    // 1. Sonido según estilo de ritmo seleccionado
     if (!this.isMuted) {
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-
-      // El primer tiempo es más agudo (acento rítmico)
-      osc.frequency.setValueAtTime(isAccent ? 1200 : 800, time);
-      osc.type = 'sine';
-
-      gain.gain.setValueAtTime(0.0001, time);
-      gain.gain.linearRampToValueAtTime(isAccent ? 0.7 * this.volume : 0.45 * this.volume, time + 0.002);
-      gain.gain.exponentialRampToValueAtTime(0.0001, time + (isAccent ? 0.08 : 0.05));
-
-      osc.connect(gain);
-      gain.connect(this.ctx.destination);
-
-      osc.start(time);
-      osc.stop(time + 0.1);
+      const halfBeat = (60.0 / this.bpm) * 0.5;
+      if (this.rhythmStyle === 'pop') {
+        if (isAccent) {
+          this._playKick(time, 0.85);
+        } else if (beatNumber === 1 || beatNumber === 3) {
+          this._playSnare(time, 0.48);
+        } else {
+          this._playKick(time, 0.72);
+        }
+        this._playHiHat(time, 0.2);
+        this._playHiHat(time + halfBeat, 0.14);
+      } else if (this.rhythmStyle === 'waltz') {
+        if (isAccent) {
+          this._playKick(time, 0.8);
+        } else {
+          this._playSnare(time, 0.25);
+          this._playHiHat(time, 0.18);
+        }
+      } else if (this.rhythmStyle === 'christmas') {
+        if (isAccent) this._playKick(time, 0.6);
+        this._playSleighBell(time, isAccent);
+        this._playSleighBell(time + halfBeat, false);
+      } else if (this.rhythmStyle === 'electro') {
+        this._playKick(time, isAccent ? 0.9 : 0.75);
+        if (beatNumber % 2 === 1) this._playSnare(time, 0.42);
+        this._playHiHat(time + halfBeat, 0.24);
+      } else {
+        // Click clásico de metrónomo
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.frequency.setValueAtTime(isAccent ? 1200 : 800, time);
+        osc.type = 'sine';
+        gain.gain.setValueAtTime(0.0001, time);
+        gain.gain.linearRampToValueAtTime(isAccent ? 0.7 * this.volume : 0.45 * this.volume, time + 0.002);
+        gain.gain.exponentialRampToValueAtTime(0.0001, time + (isAccent ? 0.08 : 0.05));
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(time);
+        osc.stop(time + 0.1);
+      }
     }
 
     // 2. Notificar a la UI en el momento exacto

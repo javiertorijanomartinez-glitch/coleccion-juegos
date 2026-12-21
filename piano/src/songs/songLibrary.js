@@ -94,6 +94,8 @@ export const SONG_LIBRARY = [
       { note: 'C4', duration: 2 }
     ]
   },
+
+  // --- NAVIDAD ---
   {
     id: 'jingle_bells',
     title: 'Jingle Bells (Dulce Navidad)',
@@ -112,6 +114,496 @@ export const SONG_LIBRARY = [
       { note: 'F4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
       { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1 },
       { note: 'D4', duration: 2 }, { note: 'G4', duration: 2 }
+    ]
+  },
+  {
+    id: 'campana_sobre_campana',
+    title: 'Campana sobre campana',
+    category: 'Navidad',
+    bpm: 108,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Campana sobre campana, y sobre campana una
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+      { note: 'F#4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 2 },
+      // Asómate a la ventana, verás al Niño en la cuna
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+      { note: 'F#4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 2 },
+      // Belén, campanas de Belén
+      { note: 'B4', duration: 1 }, { note: 'D5', duration: 2 },
+      { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 1.5 },
+      // Que los ángeles tocan, qué nueva me traéis
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'F#4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'F#4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 1.5 }
+    ]
+  },
+  {
+    id: 'peces_en_el_rio',
+    title: 'Los peces en el río',
+    category: 'Navidad',
+    bpm: 112,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // La Virgen se está peinando entre cortina y cortina
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G#4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 1 }, { note: 'E4', duration: 1 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 1 }, { note: 'A4', duration: 1 },
+      // Sus cabellos son de oro y el peine de plata fina
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G#4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 1 }, { note: 'E4', duration: 1 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 2 },
+      // Pero mira cómo beben los peces en el río
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 1 }, { note: 'B4', duration: 1 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 2 },
+      // Pero mira cómo beben por ver al Dios nacido
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 1 }, { note: 'B4', duration: 1 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 2 },
+      // Beben y beben y vuelven a beber
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G#4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 1 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 2 }
+    ]
+  },
+  {
+    id: 'noche_de_paz',
+    title: 'Noche de Paz (Silent Night) 🤚✋',
+    category: 'Navidad',
+    bpm: 78,
+    timeSignature: 3,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      // Noche de paz, noche de amor
+      { duration: 1.5, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'E4', notes: [{ note: 'C3', hand: 'left' }, { note: 'E4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'E4', notes: [{ note: 'C3', hand: 'left' }, { note: 'E4', hand: 'right' }] },
+      // Todo duerme en derredor
+      { duration: 2, hand: 'both', note: 'D5', notes: [{ note: 'G2', hand: 'left' }, { note: 'D5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'B4', notes: [{ note: 'G2', hand: 'left' }, { note: 'B4', hand: 'right' }] },
+      { duration: 2, hand: 'both', note: 'C5', notes: [{ note: 'C3', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      // Entre los astros que esparcen su luz
+      { duration: 2, hand: 'both', note: 'A4', notes: [{ note: 'F2', hand: 'left' }, { note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'C5', notes: [{ note: 'F2', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'E4', notes: [{ note: 'C3', hand: 'left' }, { note: 'E4', hand: 'right' }] },
+      // Bella anunciando al Niñito Jesús
+      { duration: 2, hand: 'both', note: 'A4', notes: [{ note: 'F2', hand: 'left' }, { note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'C5', notes: [{ note: 'F2', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'E4', notes: [{ note: 'C3', hand: 'left' }, { note: 'E4', hand: 'right' }] },
+      // Brilla la estrella de paz
+      { duration: 2, hand: 'both', note: 'D5', notes: [{ note: 'G2', hand: 'left' }, { note: 'D5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'F5', notes: [{ note: 'G2', hand: 'left' }, { note: 'F5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'C5', notes: [{ note: 'C3', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'E5', notes: [{ note: 'C3', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      // Brilla la estrella de paz (final)
+      { duration: 1.5, hand: 'both', note: 'C5', notes: [{ note: 'C3', hand: 'left' }, { note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+      { duration: 1.5, hand: 'both', note: 'G4', notes: [{ note: 'G2', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F4', notes: [{ note: 'F4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'D4', notes: [{ note: 'D4', hand: 'right' }] },
+      { duration: 3, hand: 'both', note: 'C4', notes: [{ note: 'C3', hand: 'left' }, { note: 'C4', hand: 'right' }] }
+    ]
+  },
+  {
+    id: 'burrito_sabanero',
+    title: 'Mi Burrito Sabanero',
+    category: 'Navidad',
+    bpm: 116,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Con mi burrito sabanero voy camino de Belén
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'C4', duration: 0.5 }, { note: 'D4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'C4', duration: 2 },
+      // Si me ven, si me ven, voy camino de Belén
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 2 },
+      // Tuki tuki tuki tuki, tuki tuki tuki ta
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 2 }
+    ]
+  },
+  {
+    id: 'arre_borriquito',
+    title: 'Arre Borriquito',
+    category: 'Navidad',
+    bpm: 118,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Arre borriquito, arre burro arre
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 1 },
+      // Anda más deprisa que llegamos tarde
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 },
+      { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 1 },
+      // Arre borriquito, vamos a Belén
+      { note: 'F4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'F4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'D4', duration: 1 },
+      // Que mañana es fiesta y al otro también
+      { note: 'F4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 1 },
+      // Repetición final
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'E4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 2 }
+    ]
+  },
+  {
+    id: 'blanca_navidad',
+    title: 'Blanca Navidad (White Christmas)',
+    category: 'Navidad',
+    bpm: 84,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      // I'm dreaming of a white Christmas
+      { note: 'E4', duration: 2 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'D#4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 2 },
+      { note: 'F#4', duration: 1 }, { note: 'G4', duration: 3 },
+      // Just like the ones I used to know
+      { note: 'A4', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'B4', duration: 1 },
+      { note: 'A4', duration: 1 }, { note: 'G4', duration: 1 }, { note: 'F4', duration: 1 }, { note: 'E4', duration: 2 },
+      // Where the treetops glisten and children listen
+      { note: 'C4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'E4', duration: 1 }, { note: 'G4', duration: 1 }, { note: 'F4', duration: 2 },
+      { note: 'C4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'E4', duration: 1 }, { note: 'F4', duration: 1 }, { note: 'D4', duration: 3 },
+      // To hear sleigh bells in the snow
+      { note: 'D4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'F4', duration: 1 }, { note: 'G4', duration: 1 },
+      { note: 'F4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'C4', duration: 3 }
+    ]
+  },
+  {
+    id: 'fum_fum_fum',
+    title: '25 de Diciembre (Fum, Fum, Fum)',
+    category: 'Navidad',
+    bpm: 112,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Veinticinco de diciembre, fum, fum, fum
+      { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'G#4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'B4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'A4', duration: 2 },
+      // Veinticinco de diciembre, fum, fum, fum
+      { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 },
+      { note: 'A4', duration: 0.5 }, { note: 'G#4', duration: 0.5 }, { note: 'A4', duration: 1 },
+      { note: 'B4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'A4', duration: 2 },
+      // Un niñito muy bonito ha nacido en un portal
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 0.5 },
+      { note: 'E5', duration: 1 }, { note: 'E5', duration: 1 },
+      { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'B4', duration: 1 }, { note: 'E4', duration: 1 },
+      // Con su carita de rosa parece una flor hermosa, fum, fum, fum
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 0.5 },
+      { note: 'E5', duration: 1 }, { note: 'E5', duration: 1 },
+      { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'G#4', duration: 0.5 },
+      { note: 'A4', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'A4', duration: 2 }
+    ]
+  },
+  {
+    id: 'we_wish_you_merry_christmas',
+    title: 'We Wish You a Merry Christmas',
+    category: 'Navidad',
+    bpm: 132,
+    timeSignature: 3,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // We wish you a Merry Christmas (1)
+      { note: 'G4', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'C5', duration: 0.5 }, { note: 'D5', duration: 0.5 },
+      { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 1 }, { note: 'A4', duration: 1 },
+      // We wish you a Merry Christmas (2)
+      { note: 'A4', duration: 1 }, { note: 'D5', duration: 1 }, { note: 'D5', duration: 0.5 }, { note: 'E5', duration: 0.5 },
+      { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 1 }, { note: 'G4', duration: 1 },
+      // We wish you a Merry Christmas (3)
+      { note: 'G4', duration: 1 }, { note: 'E5', duration: 1 }, { note: 'E5', duration: 0.5 }, { note: 'F5', duration: 0.5 },
+      { note: 'E5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 1 }, { note: 'A4', duration: 1 },
+      // And a Happy New Year
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 }, { note: 'D5', duration: 1 },
+      { note: 'B4', duration: 1 }, { note: 'C5', duration: 2 },
+      // Good tidings we bring to you and your kin
+      { note: 'G4', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'B4', duration: 2 },
+      { note: 'B4', duration: 1 }, { note: 'C5', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'A4', duration: 1 }, { note: 'G4', duration: 2 },
+      // Good tidings for Christmas and a Happy New Year
+      { note: 'D5', duration: 1 }, { note: 'E5', duration: 1 }, { note: 'D5', duration: 1 }, { note: 'C5', duration: 1 },
+      { note: 'G5', duration: 1 }, { note: 'G4', duration: 1 },
+      { note: 'G4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1 }, { note: 'D5', duration: 1 },
+      { note: 'B4', duration: 1 }, { note: 'C5', duration: 2 }
+    ]
+  },
+  {
+    id: 'deck_the_halls',
+    title: 'Deck the Halls',
+    category: 'Navidad',
+    bpm: 120,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Deck the halls with boughs of holly, fa la la la la, la la la la
+      { note: 'G4', duration: 1.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'C4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'C4', duration: 1 },
+      { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'E4', duration: 1.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 1 },
+      { note: 'B3', duration: 1, hand: 'right' }, { note: 'C4', duration: 2 },
+      // 'Tis the season to be jolly, fa la la la la, la la la la
+      { note: 'G4', duration: 1.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'C4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'C4', duration: 1 },
+      { note: 'D4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'E4', duration: 1.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 1 },
+      { note: 'B3', duration: 1, hand: 'right' }, { note: 'C4', duration: 2 },
+      // Don we now our gay apparel, fa la la, la la la, la la la
+      { note: 'D4', duration: 1.5 }, { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'E4', duration: 1.5 }, { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 1 },
+      { note: 'B4', duration: 1 }, { note: 'A4', duration: 1 }, { note: 'G4', duration: 2 },
+      // Troll the ancient Yuletide carol, fa la la la la, la la la la
+      { note: 'G4', duration: 1.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 },
+      { note: 'C4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'E4', duration: 1 }, { note: 'C4', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 1.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'C4', duration: 2 }
+    ]
+  },
+  {
+    id: 'o_christmas_tree',
+    title: 'O Christmas Tree (Oh Árbol de Navidad)',
+    category: 'Navidad',
+    bpm: 96,
+    timeSignature: 3,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // O Christmas tree, O Christmas tree, how lovely are thy branches
+      { note: 'G4', duration: 1 }, { note: 'C5', duration: 1.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 1 },
+      { note: 'D5', duration: 1 }, { note: 'E5', duration: 1.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 1.5 },
+      { note: 'E5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'E5', duration: 0.5 },
+      { note: 'F5', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'D5', duration: 1 }, { note: 'C5', duration: 2 },
+      // Repetición
+      { note: 'G4', duration: 1 }, { note: 'C5', duration: 1.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 1 },
+      { note: 'D5', duration: 1 }, { note: 'E5', duration: 1.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 1.5 },
+      { note: 'E5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'E5', duration: 0.5 },
+      { note: 'F5', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'D5', duration: 1 }, { note: 'C5', duration: 2 },
+      // Your boughs so green in summertime, stay bravely green in wintertime
+      { note: 'G5', duration: 0.5 }, { note: 'G5', duration: 0.5 }, { note: 'E5', duration: 0.5 }, { note: 'A5', duration: 1.5 },
+      { note: 'G5', duration: 0.5 }, { note: 'G5', duration: 0.5 }, { note: 'F5', duration: 0.5 }, { note: 'F5', duration: 1.5 },
+      { note: 'F5', duration: 0.5 }, { note: 'F5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'G5', duration: 1.5 },
+      { note: 'F5', duration: 0.5 }, { note: 'F5', duration: 0.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 1.5 },
+      // O Christmas tree, O Christmas tree, how lovely are thy branches
+      { note: 'G4', duration: 1 }, { note: 'C5', duration: 1.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 1 },
+      { note: 'D5', duration: 1 }, { note: 'E5', duration: 1.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 1.5 },
+      { note: 'E5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'E5', duration: 0.5 },
+      { note: 'F5', duration: 1 }, { note: 'B4', duration: 1 }, { note: 'D5', duration: 1 }, { note: 'C5', duration: 2 }
+    ]
+  },
+  {
+    id: 'joy_to_the_world',
+    title: 'Joy to the World',
+    category: 'Navidad',
+    bpm: 110,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Joy to the world, the Lord is come
+      { note: 'C5', duration: 1 }, { note: 'B4', duration: 0.75 }, { note: 'A4', duration: 0.25 },
+      { note: 'G4', duration: 1.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 1 }, { note: 'D4', duration: 1 }, { note: 'C4', duration: 1.5 },
+      // Let earth receive her King
+      { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 1.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'B4', duration: 1.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 2 },
+      // Let every heart prepare Him room
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 0.75 }, { note: 'F4', duration: 0.25 }, { note: 'E4', duration: 0.5 },
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 0.75 }, { note: 'F4', duration: 0.25 }, { note: 'E4', duration: 1 },
+      // And heaven and nature sing, and heaven and nature sing
+      { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'E4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'G4', duration: 1.5 },
+      { note: 'F4', duration: 0.25 }, { note: 'E4', duration: 0.25 },
+      { note: 'D4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 1.5 },
+      // And heaven, and heaven and nature sing
+      { note: 'E4', duration: 0.25 }, { note: 'D4', duration: 0.25 }, { note: 'C4', duration: 0.5 }, { note: 'C5', duration: 1 },
+      { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.75 }, { note: 'F4', duration: 0.25 },
+      { note: 'E4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 1 },
+      { note: 'D4', duration: 1 }, { note: 'C4', duration: 2 }
+    ]
+  },
+  {
+    id: 'carol_of_the_bells',
+    title: 'Carol of the Bells 🤚✋',
+    category: 'Navidad',
+    bpm: 156,
+    timeSignature: 3,
+    timeSignatureDenom: 4,
+    difficulty: 'Medio',
+    notes: [
+      // Ostinato principal (4 compases con bajo descendente)
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'E3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'E3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'D3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      // Subida melódica
+      { duration: 1, hand: 'both', note: 'B4', notes: [{ note: 'B2', hand: 'left' }, { note: 'B4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'B4', notes: [{ note: 'E3', hand: 'left' }, { note: 'B4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'A4', notes: [{ note: 'A4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'E5', notes: [{ note: 'D3', hand: 'left' }, { note: 'E5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E5', notes: [{ note: 'E5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'D5', notes: [{ note: 'C3', hand: 'left' }, { note: 'D5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'C5', notes: [{ note: 'C5', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'D5', notes: [{ note: 'D5', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'B4', notes: [{ note: 'B4', hand: 'right' }] },
+
+      // Pasaje rápido ("Merry, merry, merry, merry Christmas")
+      { duration: 0.5, hand: 'both', note: 'G4', notes: [{ note: 'E3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+
+      { duration: 0.5, hand: 'both', note: 'G4', notes: [{ note: 'D3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      // Cierre
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'C3', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      { duration: 1, hand: 'both', note: 'G4', notes: [{ note: 'B2', hand: 'left' }, { note: 'G4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'F#4', notes: [{ note: 'F#4', hand: 'right' }] },
+      { duration: 0.5, hand: 'right', note: 'G4', notes: [{ note: 'G4', hand: 'right' }] },
+      { duration: 1, hand: 'right', note: 'E4', notes: [{ note: 'E4', hand: 'right' }] },
+
+      { duration: 3, hand: 'both', note: 'E4', notes: [{ note: 'E3', hand: 'left' }, { note: 'E4', hand: 'right' }] }
+    ]
+  },
+  {
+    id: 'feliz_navidad',
+    title: 'Feliz Navidad (José Feliciano)',
+    category: 'Navidad',
+    bpm: 136,
+    timeSignature: 4,
+    timeSignatureDenom: 4,
+    difficulty: 'Fácil',
+    notes: [
+      // Feliz Navidad (1)
+      { note: 'G4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'A4', duration: 2 },
+      // Feliz Navidad (2)
+      { note: 'G4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'D4', duration: 2 },
+      // Feliz Navidad, próspero año y felicidad
+      { note: 'G4', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'A4', duration: 1 }, { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 },
+      { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 }, { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 },
+      { note: 'E4', duration: 1.5 }, { note: 'C4', duration: 1.5 },
+      // I wanna wish you a Merry Christmas (1)
+      { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 0.5 }, { note: 'E5', duration: 0.5 },
+      { note: 'D5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'A4', duration: 1.5 },
+      // I wanna wish you a Merry Christmas (2)
+      { note: 'D5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'D5', duration: 0.5 }, { note: 'D5', duration: 0.5 },
+      { note: 'C5', duration: 0.5 }, { note: 'B4', duration: 0.5 }, { note: 'G4', duration: 1.5 },
+      // I wanna wish you a Merry Christmas (3)
+      { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 }, { note: 'C5', duration: 0.5 },
+      { note: 'B4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 1 },
+      // From the bottom of my heart
+      { note: 'A4', duration: 0.5 }, { note: 'A4', duration: 0.5 }, { note: 'G4', duration: 0.5 }, { note: 'F4', duration: 0.5 },
+      { note: 'E4', duration: 0.5 }, { note: 'D4', duration: 0.5 }, { note: 'C4', duration: 2 }
     ]
   },
   {

@@ -1247,4 +1247,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnDismissRotate.addEventListener('click', () => {
     rotateDeviceOverlay.style.display = 'none';
   });
+
+  // Registro de Service Worker para instalación PWA y modo offline
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
 });

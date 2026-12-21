@@ -148,34 +148,50 @@ html, body {
 .app-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 4px 12px;
-  height: 44px;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 10px;
+  height: 42px;
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-glass);
   backdrop-filter: blur(10px);
   z-index: 100;
-  gap: 8px;
+  gap: 6px;
+}
+
+.app-header::-webkit-scrollbar {
+  display: none;
 }
 
 .header-left, .header-center, .header-right {
   display: flex;
   align-items: center;
-  gap: 6px;
+  flex-shrink: 0;
+  gap: 5px;
+}
+
+.header-right {
+  margin-left: auto;
 }
 
 /* Logo & Título */
 .app-title {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 1rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: 4px;
+  font-size: 0.9rem;
   font-weight: 700;
   color: var(--text-main);
 }
 
 .piano-badge {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   background: linear-gradient(135deg, var(--accent-cyan), var(--accent-gold));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -188,21 +204,33 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  height: 32px;
-  padding: 0 10px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  gap: 4px;
+  height: 29px;
+  padding: 0 8px;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-md);
   color: var(--text-main);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
+.song-selector-btn {
+  max-width: 155px;
+}
+
+.song-selector-btn #currentSongTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .btn-icon {
-  width: 32px;
+  width: 29px;
   padding: 0;
 }
 
@@ -218,6 +246,7 @@ html, body {
 /* Selector de Modo (Libre / Aprender / Escuchar) */
 .mode-group {
   display: flex;
+  flex-shrink: 0;
   background: rgba(15, 23, 42, 0.8);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-full);
@@ -225,10 +254,12 @@ html, body {
 }
 
 .mode-btn {
-  padding: 4px 10px;
+  padding: 3px 8px;
   border-radius: var(--radius-full);
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: none;
   background: transparent;
   color: var(--text-muted);
@@ -1976,25 +2007,37 @@ html, body {
 .speed-group {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--border-glass);
   border-radius: var(--radius-full);
   padding: 2px;
   gap: 2px;
-  height: 30px;
+  height: 29px;
 }
 
 .speed-btn {
   border: none;
   background: transparent;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
-  padding: 0 7px;
-  height: 24px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 0 6px;
+  height: 23px;
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: all 0.18s ease;
+}
+
+.hand-group {
+  flex-shrink: 0;
+}
+
+.hand-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .speed-btn.active {

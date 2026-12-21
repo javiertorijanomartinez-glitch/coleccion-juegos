@@ -1340,4 +1340,15 @@ document.addEventListener('DOMContentLoaded', async () => {
   btnDismissRotate.addEventListener('click', () => {
     rotateDeviceOverlay.style.display = 'none';
   });
+
+  // Permitir desplazar la cinta superior horizontalmente con la rueda del ratón en portátil/PC
+  const appHeader = document.querySelector('.app-header');
+  if (appHeader) {
+    appHeader.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        appHeader.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
+  }
 });

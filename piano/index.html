@@ -61,6 +61,11 @@
           🔁 <span id="loopABLabel">A-B</span>
         </button>
 
+        <!-- Calentamiento diario de 1 minuto -->
+        <button id="btnWarmup" class="btn-pill" title="Ejercicios diarios de calentamiento (escalas, acordes, Hanon)">
+          🏋️ <span>Calentar</span>
+        </button>
+
         <!-- Selector de Manos para Aprender (Ambas / Derecha / Izquierda) -->
         <div id="handSelectorGroup" class="hand-group" title="Seleccionar mano para aprender">
           <button class="hand-btn active" data-hand="both" id="btnHandBoth" title="Ambas manos simultáneas">🤚✋ Ambas</button>
@@ -146,6 +151,12 @@
         <button id="btnMidi" class="btn-pill btn-midi" title="Conectar teclado o piano MIDI externo">
           <span id="midiStatusDot" class="midi-status-dot"></span>
           <span id="midiButtonLabel">MIDI</span>
+        </button>
+
+        <!-- Reconocimiento por Micrófono (Piano acústico) -->
+        <button id="btnMic" class="btn-pill btn-mic" title="Escuchar piano real por micrófono (sin cables)">
+          <span id="micStatusDot" class="mic-status-dot"></span>
+          <span id="micButtonLabel">🎤 Mic</span>
         </button>
 
         <!-- Desplazar Octava -->
@@ -355,6 +366,20 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CALENTAMIENTO DIARIO (1 MINUTO) -->
+    <div id="warmupModal" class="modal-overlay">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>🏋️ Calentamiento Diario (1 min)</h3>
+          <button class="btn-close-modal" data-close="warmupModal">&times;</button>
+        </div>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;">
+          Elige un ejercicio corto para soltar los dedos antes de tocar canciones (incluye digitación exacta y colores por dedo):
+        </p>
+        <div id="warmupListContainer" class="song-list"></div>
       </div>
     </div>
 

@@ -5,6 +5,7 @@
  */
 
 import { SONG_LIBRARY } from './songLibrary.js';
+import { WARMUP_EXERCISES } from './WarmupExercises.js';
 import { MidiParser } from './MidiParser.js';
 import { assignFingeringToSteps } from '../core/FingerColors.js';
 
@@ -14,6 +15,7 @@ const PROGRESS_STORAGE_KEY = 'piano_movil_song_progress';
 export class SongManager {
   constructor() {
     this.library = [...SONG_LIBRARY];
+    this.warmups = [...WARMUP_EXERCISES];
     this.customSongs = this._loadCustomSongs();
     this.songProgress = this._loadSongProgress();
     this.currentSongId = this.library[0].id;
@@ -80,14 +82,19 @@ export class SongManager {
     return [...this.library, ...this.customSongs];
   }
 
+  getWarmupExercises() {
+    return this.warmups.map(w => this._normalizeSong(w));
+  }
+
   getCurrentSong() {
-    const all = this.getAllSongs();
-    const song = all.find(s => s.id === this.currentSongId) || all[0];
+    const all = [...this.library, ...this.customSongs, ...this.warmups];
+    const song = all.find(s => s.id === this.currentSongId) || this.library[0];
     return this._normalizeSong(song);
   }
 
   selectSong(id) {
-    const song = this.getAllSongs().find(s => s.id === id);
+    const all = [...this.library, ...this.customSongs, ...this.warmups];
+    const song = all.find(s => s.id === id);
     if (song) {
       this.currentSongId = id;
       return this._normalizeSong(song);

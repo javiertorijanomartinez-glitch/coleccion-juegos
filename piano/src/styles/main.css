@@ -2182,6 +2182,36 @@ html, body {
   background: rgba(34, 197, 94, 0.22);
 }
 
+/* ==========================================================================
+   OLEADA 3: MICRÓFONO ACÚSTICO Y CALENTAMIENTO DIARIO
+   ========================================================================== */
+
+.mic-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #64748b;
+  display: inline-block;
+}
+
+.btn-mic.listening {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.2);
+  color: #bbf7d0;
+}
+
+.btn-mic.listening .mic-status-dot {
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: micPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.6; }
+}
+
+
 
 
 

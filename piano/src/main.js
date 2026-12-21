@@ -6,6 +6,7 @@
 
 import { AudioEngine } from './audio/AudioEngine.js';
 import { Metronome } from './audio/Metronome.js';
+import { MicPitchDetector } from './audio/MicPitchDetector.js';
 import { StaffVisualizer } from './components/StaffVisualizer.js';
 import { WaterfallVisualizer } from './components/WaterfallVisualizer.js';
 import { PianoKeyboard } from './components/PianoKeyboard.js';
@@ -207,6 +208,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   const btnInstrument = document.getElementById('btnInstrument');
   const instrumentLabel = document.getElementById('instrumentLabel');
   const btnAppRefresh = document.getElementById('btnAppRefresh');
+  const btnMic = document.getElementById('btnMic');
+  const micButtonLabel = document.getElementById('micButtonLabel');
+  const btnWarmup = document.getElementById('btnWarmup');
+  const warmupModal = document.getElementById('warmupModal');
+  const warmupListContainer = document.getElementById('warmupListContainer');
 
   // 5. Conectar Metrónomo con la UI (Flash de beats)
   const updateBeatDots = (beatsCount) => {
@@ -958,6 +964,80 @@ document.addEventListener('DOMContentLoaded', async () => {
       // Nota breve de muestra para escuchar el nuevo sonido
       audioEngine.playNote('C5', 0.7);
       setTimeout(() => audioEngine.stopNote('C5'), 220);
+    });
+  }
+
+  // Oleada 3: Detector de notas por Micrófono (Piano acústico)
+  const micDetector = new MicPitchDetector();
+  micDetector.onNoteOn = (noteName) => {
+    if (pianoKeyboard) pianoKeyboard.pressVisualKey(noteName);
+    gameEngine.handleNoteDown(noteName, 0.85, { silentAudio: true });
+  };
+  micDetector.onNoteOff = (noteName) => {
+    if (pianoKeyboard) pianoKeyboard.releaseVisualKey(noteName);
+    gameEngine.handleNoteUp(noteName);
+  };
+  micDetector.onPitchUpdate = (noteName) => {
+    if (!micButtonLabel) return;
+    if (!micDetector.isListening) {
+      micButtonLabel.textContent = '🎤 Mic';
+    } else {
+      micButtonLabel.textContent = noteName ? `🎤 ${noteName}` : '🎤 Escuchando';
+    }
+  };
+  micDetector.onError = (msg) => {
+    alert(msg);
+    if (btnMic) btnMic.classList.remove('listening');
+    if (micButtonLabel) micButtonLabel.textContent = '🎤 Mic';
+  };
+
+  if (btnMic) {
+    btnMic.addEventListener('click', async () => {
+      unlockAudio();
+      const active = await micDetector.toggle();
+      btnMic.classList.toggle('listening', active);
+      if (micButtonLabel) {
+        micButtonLabel.textContent = active ? '🎤 Escuchando' : '🎤 Mic';
+      }
+    });
+  }
+
+  // Oleada 3: Modal de Calentamiento Diario (1 minuto)
+  const renderWarmupList = () => {
+    if (!warmupListContainer) return;
+    const warmups = songManager.getWarmupExercises();
+    warmupListContainer.innerHTML = warmups.map(ex => {
+      const prog = songManager.getSongProgress(ex.id);
+      const starsHtml = prog.stars > 0
+        ? `<span class="song-stars">${'⭐'.repeat(prog.stars)}${'☆'.repeat(3 - prog.stars)}</span>`
+        : '';
+      return `
+        <div class="song-item" data-warmup-id="${ex.id}">
+          <div class="song-item-info">
+            <div class="song-item-title">${ex.title}${starsHtml}</div>
+            <div class="song-item-meta">${ex.subtitle} • ${ex.bpm} BPM • ${ex.difficulty}</div>
+          </div>
+          <button class="btn-start-lesson">Practicar</button>
+        </div>
+      `;
+    }).join('');
+
+    warmupListContainer.querySelectorAll('.song-item').forEach(item => {
+      item.addEventListener('click', () => {
+        unlockAudio();
+        const id = item.dataset.warmupId;
+        gameEngine.setSong(id);
+        applySongToUI(songManager.getCurrentSong());
+        gameEngine.setMode('learn');
+        if (warmupModal) warmupModal.classList.remove('active');
+      });
+    });
+  };
+
+  if (btnWarmup && warmupModal) {
+    btnWarmup.addEventListener('click', () => {
+      renderWarmupList();
+      warmupModal.classList.add('active');
     });
   }
 

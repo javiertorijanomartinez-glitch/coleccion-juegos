@@ -219,11 +219,13 @@ export class GameEngine {
   }
 
   /**
-   * Manejador invocado cuando se pulsa una tecla en el piano (pantalla, teclado PC o MIDI externo).
+   * Manejador invocado cuando se pulsa una tecla en el piano (pantalla, teclado PC, MIDI externo o micrófono).
    */
-  handleNoteDown(noteName, velocity = 0.9) {
-    // 1. Reproducir sonido con dinámica y mostrar en pentagrama
-    this.audio.playNote(noteName, velocity);
+  handleNoteDown(noteName, velocity = 0.9, options = {}) {
+    // 1. Reproducir sonido con dinámica (salvo si viene de micrófono acústico para evitar eco)
+    if (!options.silentAudio) {
+      this.audio.playNote(noteName, velocity);
+    }
     this.staff.noteOn(noteName);
 
     // 2. Registrar en grabadora si está activa
